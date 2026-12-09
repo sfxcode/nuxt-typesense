@@ -13,6 +13,7 @@
  */
 
 import { mapValues } from '../runtime';
+import { requiredList } from '../../utils/api';
 import type { Field } from './Field';
 import {
     FieldFromJSON,
@@ -159,7 +160,7 @@ export function CollectionResponseToJSONTyped(value?: Omit<CollectionResponse, '
     return {
         
         'name': value['name'],
-        'fields': ((value['fields'] as Array<any>).map(FieldToJSON)),
+        'fields': ((requiredList(value['fields'], 'fields') as Array<any>).map(FieldToJSON)),
         'default_sorting_field': value['defaultSortingField'],
         'token_separators': value['tokenSeparators'],
         'synonym_sets': value['synonymSets'],

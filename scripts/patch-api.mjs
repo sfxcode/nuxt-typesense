@@ -77,6 +77,20 @@ for (const file of readdirSync(apiDir + 'apis').filter(f => f.endsWith('.ts'))) 
   patch(`apis/${file}`, src => src.replaceAll('(jsonValue) => jsonValue.map(', '(jsonValue) => (jsonValue ?? []).map('))
 }
 
+// Required lists of a request body are serialized with `.map`, which throws a TypeError (a 500) when the caller
+// leaves one out. Reject them with a RequiredError instead, which the proxy turns into a 400.
+for (const file of readdirSync(apiDir + 'models').filter(f => f.endsWith('.ts'))) {
+  patch(`models/${file}`, (src) => {
+    const pattern = /: \(\(value\['(\w+)'\] as Array<(\w+)>\)\.map\(/g
+    if (!pattern.test(src)) return src
+    src = src.replace(pattern, (_, field, type) => `: ((requiredList(value['${field}'], '${field}') as Array<${type}>).map(`)
+    if (!src.includes('import { requiredList }')) {
+      src = src.replace(/^(import [^\n]*;\n)/m, `$1import { requiredList } from '../../utils/api';\n`)
+    }
+    return src
+  })
+}
+
 // 2. Error subclass property must be marked `override` (TS 4.3+ noImplicitOverride)
 patch('runtime.ts', src =>
   replaceOnce(src, 'constructor(public cause: Error', 'constructor(public override cause: Error', 'runtime.ts'))

@@ -13,6 +13,7 @@
  */
 
 import { mapValues } from '../runtime';
+import { requiredList } from '../../utils/api';
 import type { StemmingDictionaryWordsInner } from './StemmingDictionaryWordsInner';
 import {
     StemmingDictionaryWordsInnerFromJSON,
@@ -77,7 +78,7 @@ export function StemmingDictionaryToJSONTyped(value?: StemmingDictionary | null,
     return {
         
         'id': value['id'],
-        'words': ((value['words'] as Array<any>).map(StemmingDictionaryWordsInnerToJSON)),
+        'words': ((requiredList(value['words'], 'words') as Array<any>).map(StemmingDictionaryWordsInnerToJSON)),
     };
 }
 

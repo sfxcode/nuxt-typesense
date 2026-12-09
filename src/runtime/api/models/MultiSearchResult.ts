@@ -13,6 +13,7 @@
  */
 
 import { mapValues } from '../runtime';
+import { requiredList } from '../../utils/api';
 import type { MultiSearchResultItem } from './MultiSearchResultItem';
 import {
     MultiSearchResultItemFromJSON,
@@ -82,7 +83,7 @@ export function MultiSearchResultToJSONTyped(value?: MultiSearchResult | null, i
 
     return {
         
-        'results': ((value['results'] as Array<any>).map(MultiSearchResultItemToJSON)),
+        'results': ((requiredList(value['results'], 'results') as Array<any>).map(MultiSearchResultItemToJSON)),
         'conversation': SearchResultConversationToJSON(value['conversation']),
     };
 }

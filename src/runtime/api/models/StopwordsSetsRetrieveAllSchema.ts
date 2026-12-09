@@ -13,6 +13,7 @@
  */
 
 import { mapValues } from '../runtime';
+import { requiredList } from '../../utils/api';
 import type { StopwordsSetSchema } from './StopwordsSetSchema';
 import {
     StopwordsSetSchemaFromJSON,
@@ -68,7 +69,7 @@ export function StopwordsSetsRetrieveAllSchemaToJSONTyped(value?: StopwordsSetsR
 
     return {
         
-        'stopwords': ((value['stopwords'] as Array<any>).map(StopwordsSetSchemaToJSON)),
+        'stopwords': ((requiredList(value['stopwords'], 'stopwords') as Array<any>).map(StopwordsSetSchemaToJSON)),
     };
 }
 

@@ -13,6 +13,7 @@
  */
 
 import { mapValues } from '../runtime';
+import { requiredList } from '../../utils/api';
 import type { SynonymItemSchema } from './SynonymItemSchema';
 import {
     SynonymItemSchemaFromJSON,
@@ -68,7 +69,7 @@ export function SynonymSetCreateSchemaToJSONTyped(value?: SynonymSetCreateSchema
 
     return {
         
-        'items': ((value['items'] as Array<any>).map(SynonymItemSchemaToJSON)),
+        'items': ((requiredList(value['items'], 'items') as Array<any>).map(SynonymItemSchemaToJSON)),
     };
 }
 

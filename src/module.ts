@@ -80,7 +80,8 @@ export default defineNuxtModule<ModuleOptions>({
         {
           url: options.url,
           apiKey: options.apiKey,
-          ...(options.proxyToken && { proxyToken: options.proxyToken }),
+          // always present, so NUXT_TYPESENSE_PROXY_TOKEN can set it at runtime even when the option is not
+          proxyToken: options.proxyToken ?? '',
         },
       )
     }
@@ -107,7 +108,7 @@ export default defineNuxtModule<ModuleOptions>({
 
     if (options.openAPI) {
       const { path = '/api/typesense/openapi.json', ...info } = options.openAPI === true ? {} : options.openAPI
-      const document = buildOpenApiDocument(routes, { version, secured: !!options.proxyToken, ...info })
+      const document = buildOpenApiDocument(routes, { version, secured: !!(options.proxyToken || process.env.NUXT_TYPESENSE_PROXY_TOKEN), ...info })
 
       nuxt.hook('nitro:config', (nitroConfig) => {
         nitroConfig.virtual ||= {}

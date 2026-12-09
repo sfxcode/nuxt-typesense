@@ -13,6 +13,7 @@
  */
 
 import { mapValues } from '../runtime';
+import { requiredList } from '../../utils/api';
 import type { CurationInclude } from './CurationInclude';
 import {
     CurationIncludeFromJSON,
@@ -191,8 +192,8 @@ export function CurationItemSchemaToJSONTyped(value?: CurationItemSchema | null,
     return {
         
         'rule': CurationRuleToJSON(value['rule']),
-        'includes': value['includes'] == null ? undefined : ((value['includes'] as Array<any>).map(CurationIncludeToJSON)),
-        'excludes': value['excludes'] == null ? undefined : ((value['excludes'] as Array<any>).map(CurationExcludeToJSON)),
+        'includes': value['includes'] == null ? undefined : ((requiredList(value['includes'], 'includes') as Array<any>).map(CurationIncludeToJSON)),
+        'excludes': value['excludes'] == null ? undefined : ((requiredList(value['excludes'], 'excludes') as Array<any>).map(CurationExcludeToJSON)),
         'filter_by': value['filterBy'],
         'remove_matched_tokens': value['removeMatchedTokens'],
         'metadata': value['metadata'],

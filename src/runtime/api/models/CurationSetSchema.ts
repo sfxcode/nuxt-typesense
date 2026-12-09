@@ -13,6 +13,7 @@
  */
 
 import { mapValues } from '../runtime';
+import { requiredList } from '../../utils/api';
 import type { CurationItemCreateSchema } from './CurationItemCreateSchema';
 import {
     CurationItemCreateSchemaFromJSON,
@@ -83,7 +84,7 @@ export function CurationSetSchemaToJSONTyped(value?: CurationSetSchema | null, i
 
     return {
         
-        'items': ((value['items'] as Array<any>).map(CurationItemCreateSchemaToJSON)),
+        'items': ((requiredList(value['items'], 'items') as Array<any>).map(CurationItemCreateSchemaToJSON)),
         'description': value['description'],
         'name': value['name'],
     };

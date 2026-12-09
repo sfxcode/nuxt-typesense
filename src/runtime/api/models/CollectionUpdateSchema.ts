@@ -13,6 +13,7 @@
  */
 
 import { mapValues } from '../runtime';
+import { requiredList } from '../../utils/api';
 import type { Field } from './Field';
 import {
     FieldFromJSON,
@@ -89,7 +90,7 @@ export function CollectionUpdateSchemaToJSONTyped(value?: CollectionUpdateSchema
 
     return {
         
-        'fields': value['fields'] == null ? undefined : ((value['fields'] as Array<any>).map(FieldToJSON)),
+        'fields': value['fields'] == null ? undefined : ((requiredList(value['fields'], 'fields') as Array<any>).map(FieldToJSON)),
         'synonym_sets': value['synonymSets'],
         'curation_sets': value['curationSets'],
         'metadata': value['metadata'],

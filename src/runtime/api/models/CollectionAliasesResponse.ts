@@ -13,6 +13,7 @@
  */
 
 import { mapValues } from '../runtime';
+import { requiredList } from '../../utils/api';
 import type { CollectionAlias } from './CollectionAlias';
 import {
     CollectionAliasFromJSON,
@@ -68,7 +69,7 @@ export function CollectionAliasesResponseToJSONTyped(value?: CollectionAliasesRe
 
     return {
         
-        'aliases': ((value['aliases'] as Array<any>).map(CollectionAliasToJSON)),
+        'aliases': ((requiredList(value['aliases'], 'aliases') as Array<any>).map(CollectionAliasToJSON)),
     };
 }
 

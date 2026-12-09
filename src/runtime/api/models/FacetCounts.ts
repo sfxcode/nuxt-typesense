@@ -13,6 +13,7 @@
  */
 
 import { mapValues } from '../runtime';
+import { requiredList } from '../../utils/api';
 import type { FacetCountsCountsInner } from './FacetCountsCountsInner';
 import {
     FacetCountsCountsInnerFromJSON,
@@ -95,7 +96,7 @@ export function FacetCountsToJSONTyped(value?: FacetCounts | null, ignoreDiscrim
 
     return {
         
-        'counts': value['counts'] == null ? undefined : ((value['counts'] as Array<any>).map(FacetCountsCountsInnerToJSON)),
+        'counts': value['counts'] == null ? undefined : ((requiredList(value['counts'], 'counts') as Array<any>).map(FacetCountsCountsInnerToJSON)),
         'field_name': value['fieldName'],
         'sampled': value['sampled'],
         'stats': FacetCountsStatsToJSON(value['stats']),

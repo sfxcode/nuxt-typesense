@@ -94,7 +94,7 @@ For public sites, combine `readOnly` with your own Nitro middleware (for example
 
 The proxy routes are unauthenticated by default. Two ways to protect them (server mode):
 
-- `proxyToken` (or `NUXT_TYPESENSE_PROXY_TOKEN`): every request must send `Authorization: Bearer <proxyToken>`. Suited to server-to-server callers; do not ship it to the browser.
+- `proxyToken` (or the `NUXT_TYPESENSE_PROXY_TOKEN` environment variable, which works even when the option is not set): every request must send `Authorization: Bearer <proxyToken>`. Suited to server-to-server callers; do not ship it to the browser.
 - The `typesense:authorize` Nitro hook runs before every proxy handler. Throw to reject, for example for session checks:
 
 ```ts

@@ -13,6 +13,7 @@
  */
 
 import { mapValues } from '../runtime';
+import { requiredList } from '../../utils/api';
 import type { SearchRequestParams } from './SearchRequestParams';
 import {
     SearchRequestParamsFromJSON,
@@ -193,18 +194,18 @@ export function MultiSearchResultItemToJSONTyped(value?: MultiSearchResultItem |
 
     return {
         
-        'facet_counts': value['facetCounts'] == null ? undefined : ((value['facetCounts'] as Array<any>).map(FacetCountsToJSON)),
+        'facet_counts': value['facetCounts'] == null ? undefined : ((requiredList(value['facetCounts'], 'facetCounts') as Array<any>).map(FacetCountsToJSON)),
         'found': value['found'],
         'found_docs': value['foundDocs'],
         'search_time_ms': value['searchTimeMs'],
         'out_of': value['outOf'],
         'search_cutoff': value['searchCutoff'],
         'page': value['page'],
-        'grouped_hits': value['groupedHits'] == null ? undefined : ((value['groupedHits'] as Array<any>).map(SearchGroupedHitToJSON)),
-        'hits': value['hits'] == null ? undefined : ((value['hits'] as Array<any>).map(SearchResultHitToJSON)),
+        'grouped_hits': value['groupedHits'] == null ? undefined : ((requiredList(value['groupedHits'], 'groupedHits') as Array<any>).map(SearchGroupedHitToJSON)),
+        'hits': value['hits'] == null ? undefined : ((requiredList(value['hits'], 'hits') as Array<any>).map(SearchResultHitToJSON)),
         'request_params': SearchRequestParamsToJSON(value['requestParams']),
         'conversation': SearchResultConversationToJSON(value['conversation']),
-        'union_request_params': value['unionRequestParams'] == null ? undefined : ((value['unionRequestParams'] as Array<any>).map(SearchRequestParamsToJSON)),
+        'union_request_params': value['unionRequestParams'] == null ? undefined : ((requiredList(value['unionRequestParams'], 'unionRequestParams') as Array<any>).map(SearchRequestParamsToJSON)),
         'metadata': value['metadata'],
         'code': value['code'],
         'error': value['error'],

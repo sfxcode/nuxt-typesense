@@ -13,6 +13,7 @@
  */
 
 import { mapValues } from '../runtime';
+import { requiredList } from '../../utils/api';
 import type { SearchResultHit } from './SearchResultHit';
 import {
     SearchResultHitFromJSON,
@@ -85,7 +86,7 @@ export function SearchGroupedHitToJSONTyped(value?: SearchGroupedHit | null, ign
         
         'found': value['found'],
         'group_key': value['groupKey'],
-        'hits': ((value['hits'] as Array<any>).map(SearchResultHitToJSON)),
+        'hits': ((requiredList(value['hits'], 'hits') as Array<any>).map(SearchResultHitToJSON)),
     };
 }
 

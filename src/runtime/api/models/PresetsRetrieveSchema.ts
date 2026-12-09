@@ -13,6 +13,7 @@
  */
 
 import { mapValues } from '../runtime';
+import { requiredList } from '../../utils/api';
 import type { PresetSchema } from './PresetSchema';
 import {
     PresetSchemaFromJSON,
@@ -68,7 +69,7 @@ export function PresetsRetrieveSchemaToJSONTyped(value?: PresetsRetrieveSchema |
 
     return {
         
-        'presets': ((value['presets'] as Array<any>).map(PresetSchemaToJSON)),
+        'presets': ((requiredList(value['presets'], 'presets') as Array<any>).map(PresetSchemaToJSON)),
     };
 }
 

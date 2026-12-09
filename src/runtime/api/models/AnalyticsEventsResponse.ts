@@ -13,6 +13,7 @@
  */
 
 import { mapValues } from '../runtime';
+import { requiredList } from '../../utils/api';
 import type { AnalyticsEventsResponseEventsInner } from './AnalyticsEventsResponseEventsInner';
 import {
     AnalyticsEventsResponseEventsInnerFromJSON,
@@ -68,7 +69,7 @@ export function AnalyticsEventsResponseToJSONTyped(value?: AnalyticsEventsRespon
 
     return {
         
-        'events': ((value['events'] as Array<any>).map(AnalyticsEventsResponseEventsInnerToJSON)),
+        'events': ((requiredList(value['events'], 'events') as Array<any>).map(AnalyticsEventsResponseEventsInnerToJSON)),
     };
 }
 

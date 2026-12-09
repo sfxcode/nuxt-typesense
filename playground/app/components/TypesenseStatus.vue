@@ -107,7 +107,7 @@ onMounted(() => {
           <div class="text-sm font-medium text-gray-500 dark:text-gray-400">
             URL
           </div>
-          <div class="text-base font-mono text-xs">
+          <div class="text-base font-mono text-xs break-all">
             {{ status.url }}
           </div>
         </div>

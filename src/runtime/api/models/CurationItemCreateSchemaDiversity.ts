@@ -13,6 +13,7 @@
  */
 
 import { mapValues } from '../runtime';
+import { requiredList } from '../../utils/api';
 import type { CurationItemCreateSchemaDiversitySimilarityMetricInner } from './CurationItemCreateSchemaDiversitySimilarityMetricInner';
 import {
     CurationItemCreateSchemaDiversitySimilarityMetricInnerFromJSON,
@@ -68,7 +69,7 @@ export function CurationItemCreateSchemaDiversityToJSONTyped(value?: CurationIte
 
     return {
         
-        'similarity_metric': value['similarityMetric'] == null ? undefined : ((value['similarityMetric'] as Array<any>).map(CurationItemCreateSchemaDiversitySimilarityMetricInnerToJSON)),
+        'similarity_metric': value['similarityMetric'] == null ? undefined : ((requiredList(value['similarityMetric'], 'similarityMetric') as Array<any>).map(CurationItemCreateSchemaDiversitySimilarityMetricInnerToJSON)),
     };
 }
 

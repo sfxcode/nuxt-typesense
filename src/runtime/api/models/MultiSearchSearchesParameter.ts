@@ -13,6 +13,7 @@
  */
 
 import { mapValues } from '../runtime';
+import { requiredList } from '../../utils/api';
 import type { MultiSearchCollectionParameters } from './MultiSearchCollectionParameters';
 import {
     MultiSearchCollectionParametersFromJSON,
@@ -85,7 +86,7 @@ export function MultiSearchSearchesParameterToJSONTyped(value?: MultiSearchSearc
         
         'union': value['union'],
         'remove_duplicates': value['removeDuplicates'],
-        'searches': ((value['searches'] as Array<any>).map(MultiSearchCollectionParametersToJSON)),
+        'searches': ((requiredList(value['searches'], 'searches') as Array<any>).map(MultiSearchCollectionParametersToJSON)),
     };
 }
 

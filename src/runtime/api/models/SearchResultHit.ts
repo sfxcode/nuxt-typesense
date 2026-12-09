@@ -13,6 +13,7 @@
  */
 
 import { mapValues } from '../runtime';
+import { requiredList } from '../../utils/api';
 import type { SearchResultHitTextMatchInfo } from './SearchResultHitTextMatchInfo';
 import {
     SearchResultHitTextMatchInfoFromJSON,
@@ -137,7 +138,7 @@ export function SearchResultHitToJSONTyped(value?: SearchResultHit | null, ignor
 
     return {
         
-        'highlights': value['highlights'] == null ? undefined : ((value['highlights'] as Array<any>).map(SearchHighlightToJSON)),
+        'highlights': value['highlights'] == null ? undefined : ((requiredList(value['highlights'], 'highlights') as Array<any>).map(SearchHighlightToJSON)),
         'highlight': value['highlight'],
         'document': value['document'],
         'text_match': value['textMatch'],

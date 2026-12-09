@@ -184,6 +184,17 @@ describe('server handlers end to end', () => {
     expect(await handler({} as never)).toEqual([])
   })
 
+  it('answers a request body without its required list with 400, not 500', async () => {
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    const { default: createCollection } = await import('../src/runtime/server/api/typesense/collections/index.post')
+    await expect(createCollection({ body: { name: 'products' } } as never)).rejects.toMatchObject({ statusCode: 400, message: expect.stringContaining('fields') })
+
+    const { default: synonymSet } = await import('../src/runtime/server/api/typesense/synonyms/[synonymSetName]')
+    await expect(synonymSet({ params: { synonymSetName: 'set' }, method: 'PUT', body: {} } as never)).rejects.toMatchObject({ statusCode: 400 })
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
   it('requires an id when upserting synonym items', async () => {
     const { default: handler } = await import('../src/runtime/server/api/typesense/synonyms/[synonymSetName]/items/index')
 

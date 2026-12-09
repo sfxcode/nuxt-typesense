@@ -56,9 +56,23 @@ describe('module setup in server mode', () => {
     expect(keyCheck.verifyClientKey).not.toHaveBeenCalled()
   })
 
-  it('omits the proxy token from the runtime config when it is not set', async () => {
+  it('keeps an empty proxy token in the runtime config so NUXT_TYPESENSE_PROXY_TOKEN can set it later', async () => {
     const nuxt = await setupModule(base)
-    expect(nuxt.options.runtimeConfig.typesense).not.toHaveProperty('proxyToken')
+    expect(nuxt.options.runtimeConfig.typesense).toHaveProperty('proxyToken', '')
+  })
+
+  it('documents the bearer requirement when the token comes from the environment only', async () => {
+    process.env.NUXT_TYPESENSE_PROXY_TOKEN = 'from-env'
+    try {
+      const nuxt = await setupModule({ ...base, openAPI: true })
+      const [, callback] = nuxt.hook.mock.calls.find(([name]) => name === 'nitro:config')!
+      const nitroConfig: { virtual?: Record<string, () => string> } = {}
+      callback(nitroConfig)
+      expect(JSON.parse(nitroConfig.virtual!['#typesense/openapi']!().replace('export default ', '')).security).toEqual([{ bearerAuth: [] }])
+    }
+    finally {
+      delete process.env.NUXT_TYPESENSE_PROXY_TOKEN
+    }
   })
 
   it('applies routes.readOnly and routes.exclude', async () => {

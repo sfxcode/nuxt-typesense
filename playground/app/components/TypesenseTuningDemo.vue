@@ -115,9 +115,12 @@ onMounted(refresh)
         <div
           v-for="set in synonymSets"
           :key="set.name"
-          class="flex items-center justify-between rounded-lg border p-2 text-sm"
+          class="flex items-center justify-between gap-3 rounded-lg border p-2 text-sm"
         >
-          <span><b>{{ set.name }}</b>: {{ set.items.map(i => i.synonyms.join(' = ')).join(' | ') }}</span>
+          <span
+            class="min-w-0 line-clamp-2 break-words"
+            :title="set.items.map(i => i.synonyms.join(' = ')).join(' | ')"
+          ><b>{{ set.name }}</b>: {{ set.items.map(i => i.synonyms.join(' = ')).join(' | ') }}</span>
           <UButton
             size="xs"
             color="error"
@@ -150,9 +153,12 @@ onMounted(refresh)
         <div
           v-for="set in stopwordSets"
           :key="set.id"
-          class="flex items-center justify-between rounded-lg border p-2 text-sm"
+          class="flex items-center justify-between gap-3 rounded-lg border p-2 text-sm"
         >
-          <span><b>{{ set.id }}</b>: {{ set.stopwords.join(', ') }}</span>
+          <span
+            class="min-w-0 line-clamp-2 break-words"
+            :title="set.stopwords.join(', ')"
+          ><b>{{ set.id }}</b>: {{ set.stopwords.join(', ') }}</span>
           <UButton
             size="xs"
             color="error"

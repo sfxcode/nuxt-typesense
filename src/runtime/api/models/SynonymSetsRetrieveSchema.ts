@@ -13,6 +13,7 @@
  */
 
 import { mapValues } from '../runtime';
+import { requiredList } from '../../utils/api';
 import type { SynonymSetSchema } from './SynonymSetSchema';
 import {
     SynonymSetSchemaFromJSON,
@@ -68,7 +69,7 @@ export function SynonymSetsRetrieveSchemaToJSONTyped(value?: SynonymSetsRetrieve
 
     return {
         
-        'synonym_sets': ((value['synonymSets'] as Array<any>).map(SynonymSetSchemaToJSON)),
+        'synonym_sets': ((requiredList(value['synonymSets'], 'synonymSets') as Array<any>).map(SynonymSetSchemaToJSON)),
     };
 }
 

@@ -13,6 +13,7 @@
  */
 
 import { mapValues } from '../runtime';
+import { requiredList } from '../../utils/api';
 import type { ApiKey } from './ApiKey';
 import {
     ApiKeyFromJSON,
@@ -68,7 +69,7 @@ export function ApiKeysResponseToJSONTyped(value?: ApiKeysResponse | null, ignor
 
     return {
         
-        'keys': ((value['keys'] as Array<any>).map(ApiKeyToJSON)),
+        'keys': ((requiredList(value['keys'], 'keys') as Array<any>).map(ApiKeyToJSON)),
     };
 }
 

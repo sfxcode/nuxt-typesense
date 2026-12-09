@@ -13,6 +13,7 @@
  */
 
 import { mapValues } from '../runtime';
+import { requiredList } from '../../utils/api';
 import type { SearchSynonym } from './SearchSynonym';
 import {
     SearchSynonymFromJSON,
@@ -68,7 +69,7 @@ export function SearchSynonymsResponseToJSONTyped(value?: SearchSynonymsResponse
 
     return {
         
-        'synonyms': ((value['synonyms'] as Array<any>).map(SearchSynonymToJSON)),
+        'synonyms': ((requiredList(value['synonyms'], 'synonyms') as Array<any>).map(SearchSynonymToJSON)),
     };
 }
 
