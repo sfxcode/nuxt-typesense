@@ -53,3 +53,8 @@ coverage
 Network Trash Folder
 Temporary Items
 .apdisk
+
+# Claude Code / tooling
+.claude
+.codegraph
+.mcp.json
