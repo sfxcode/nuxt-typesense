@@ -1,4 +1,57 @@
 
+## v1.5.0
+
+[compare changes](https://github.com/sfxcode/nuxt-typesense/compare/v1.4.1...v1.5.0)
+
+### 🚀 Enhancements
+
+- Update app header title and description; change GitHub link ([1aa7010](https://github.com/sfxcode/nuxt-typesense/commit/1aa7010))
+- Hide write-only demo pages on the public playground ([cfe29ac](https://github.com/sfxcode/nuxt-typesense/commit/cfe29ac))
+- **server:** Add proxy authorization and client key validation ([8ad9e5f](https://github.com/sfxcode/nuxt-typesense/commit/8ad9e5f))
+- **search:** Add vector, semantic and reactive search helpers ([62b64fe](https://github.com/sfxcode/nuxt-typesense/commit/62b64fe))
+- **openapi:** Document proxy routes with real Typesense schemas ([0c49105](https://github.com/sfxcode/nuxt-typesense/commit/0c49105))
+- **routes:** ⚠️  Make readOnly an allowlist and warn on unmatched excludes ([82937e7](https://github.com/sfxcode/nuxt-typesense/commit/82937e7))
+- **options:** Probe write permissions of client keys and cache clean results in dev ([b5e13e6](https://github.com/sfxcode/nuxt-typesense/commit/b5e13e6))
+- **search:** Hash search cache keys and add live typesense tests ([4fb2fae](https://github.com/sfxcode/nuxt-typesense/commit/4fb2fae))
+
+### 🩹 Fixes
+
+- Harden public Netlify demo ([faf4602](https://github.com/sfxcode/nuxt-typesense/commit/faf4602))
+- **server:** Harden proxy config and error handling ([7784b03](https://github.com/sfxcode/nuxt-typesense/commit/7784b03))
+- **server:** Forward document query parameters and protect the openapi route ([0753f03](https://github.com/sfxcode/nuxt-typesense/commit/0753f03))
+- **api:** Regenerate client from the spec used for openapi schemas and add drift and module tests ([405890c](https://github.com/sfxcode/nuxt-typesense/commit/405890c))
+- **server:** Accept snake_case analytics events and slow log config, type the authorize hook ([7023b4e](https://github.com/sfxcode/nuxt-typesense/commit/7023b4e))
+- **api:** Treat null list responses from typesense as empty lists ([3a4340f](https://github.com/sfxcode/nuxt-typesense/commit/3a4340f))
+- **server:** Honor proxy token from env, return 400 for missing lists, polish playground ([6ec9fe1](https://github.com/sfxcode/nuxt-typesense/commit/6ec9fe1))
+- **server:** Accept snake_case snapshot_path in the snapshot route ([b27cd9c](https://github.com/sfxcode/nuxt-typesense/commit/b27cd9c))
+- **build:** Stop bundling h3 types into the module declarations ([4fc008b](https://github.com/sfxcode/nuxt-typesense/commit/4fc008b))
+
+### 📖 Documentation
+
+- Serve from sfxcode.github.io/nuxt-typesense ([40d15a1](https://github.com/sfxcode/nuxt-typesense/commit/40d15a1))
+- Link published documentation in README ([fdfbaa4](https://github.com/sfxcode/nuxt-typesense/commit/fdfbaa4))
+- Link live demo and explain running the playground with your own Typesense ([f2fd22d](https://github.com/sfxcode/nuxt-typesense/commit/f2fd22d))
+- Add CLAUDE.md for project memory and decision recording instructions ([b98cee8](https://github.com/sfxcode/nuxt-typesense/commit/b98cee8))
+- Document all proxy routes, access control and new search options ([e1233c8](https://github.com/sfxcode/nuxt-typesense/commit/e1233c8))
+
+### 🏡 Chore
+
+- Add netlify config for playground ([fe72585](https://github.com/sfxcode/nuxt-typesense/commit/fe72585))
+- Update dependencies in package.json ([7311af4](https://github.com/sfxcode/nuxt-typesense/commit/7311af4))
+- Move shamefully-hoist to pnpm-workspace.yaml ([2bc9285](https://github.com/sfxcode/nuxt-typesense/commit/2bc9285))
+
+### 🤖 CI
+
+- Deploy docs to GitHub Pages ([25026e6](https://github.com/sfxcode/nuxt-typesense/commit/25026e6))
+
+#### ⚠️ Breaking Changes
+
+- **routes:** ⚠️  Make readOnly an allowlist and warn on unmatched excludes ([82937e7](https://github.com/sfxcode/nuxt-typesense/commit/82937e7))
+
+### ❤️ Contributors
+
+- Sfxcode ([@sfxcode](https://github.com/sfxcode))
+
 ## v1.4.1
 
 [compare changes](https://github.com/sfxcode/nuxt-typesense/compare/v1.4.0...v1.4.1)
