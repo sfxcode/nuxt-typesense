@@ -128,6 +128,10 @@ describe('route table', () => {
     }
   })
 
+  it('registers every route for a specific method', () => {
+    expect(typesenseServerRoutes.filter(r => !r.method)).toEqual([])
+  })
+
   it('has no duplicate method and route pairs', () => {
     const keys = typesenseServerRoutes.map(r => `${r.method ?? 'get'} ${r.route}`)
     expect(new Set(keys).size).toBe(keys.length)

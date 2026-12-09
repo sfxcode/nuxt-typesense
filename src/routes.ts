@@ -7,7 +7,7 @@ export type TypesenseRoute = {
 }
 
 export const typesenseServerRoutes: TypesenseRoute[] = [
-  { route: '/api/typesense/status', handler: './runtime/server/api/typesense/status' },
+  { route: '/api/typesense/status', method: 'get', handler: './runtime/server/api/typesense/status' },
 
   { route: '/api/typesense/collections', method: 'get', handler: './runtime/server/api/typesense/collections/index.get' },
   { route: '/api/typesense/collections', method: 'post', handler: './runtime/server/api/typesense/collections/index.post' },

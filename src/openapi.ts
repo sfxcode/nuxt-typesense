@@ -237,7 +237,7 @@ export function buildOpenApiDocument(routes: TypesenseRoute[], info: OpenApiInfo
   const allSchemas = { ...specSchemas, ...customSchemas }
 
   for (const { route, method: declared } of routes) {
-    // A route without a method (the status route) only reads
+    // routes registered for every method only read
     const method = declared ?? 'get'
     const key = `${method} ${route}`
     const group = groups[route.slice(prefix.length).split('/')[0] ?? ''] ?? { tag: 'Other', description: 'Other routes.' }

@@ -109,7 +109,12 @@ export default defineNitroPlugin((nitroApp) => {
 
 ### `validateClientKey`
 
-In `clientMode` the module probes `/keys` and `/collections` at build time and fails if the key can read either, so it is not search-only. Defaults to `true`; an unreachable server only warns. Set `validateClientKey: false` to skip (for example for offline builds).
+In `clientMode` the module checks at build time that the key is search-only, with requests that cannot change data:
+
+- reads of `/keys` and `/collections`
+- a `POST /collections` with an empty body and a `POST` of an empty document to a collection that does not exist. A search-only key is stopped with 401/403 before validation; a key that can create collections or write documents gets through to a 400/404, and the build fails.
+
+An unreachable server only warns. In dev, a clean result is remembered for an hour (as a hash of url and key in the build directory) so restarts do not probe again; builds always probe. Set `validateClientKey: false` to skip it (for example for offline builds).
 
 ### `openAPI`
 

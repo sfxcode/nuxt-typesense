@@ -1,10 +1,11 @@
 import { addImportsDir, addServerImportsDir, addServerHandler, createResolver, defineNuxtModule, useLogger } from '@nuxt/kit'
+import { join } from 'node:path'
 import defu from 'defu'
 import { name, version } from '../package.json'
 import type { ModuleOptions } from './options'
 import { validateTypesenseConfig } from './options'
 import { buildOpenApiDocument } from './openapi'
-import { probeClientKey } from './keyCheck'
+import { verifyClientKey } from './keyCheck'
 import type { TypesenseRoute } from './routes'
 import { filterTypesenseRoutes, typesenseServerRoutes, unmatchedExcludes } from './routes'
 
@@ -48,7 +49,10 @@ export default defineNuxtModule<ModuleOptions>({
       throw new Error(`[nuxt-typesense] ${errors.join(' ')}`)
 
     if (options.clientMode && options.validateClientKey !== false && options.url && options.apiKey) {
-      const probe = await probeClientKey(options.url, options.apiKey)
+      // only dev restarts reuse a recent clean result; builds always probe
+      const probe = await verifyClientKey(options.url, options.apiKey, {
+        cacheFile: nuxt.options.dev ? join(nuxt.options.buildDir, 'cache', 'nuxt-typesense-key-check.json') : undefined,
+      })
       probe.warnings.forEach(message => logger.warn(message))
       if (probe.errors.length)
         throw new Error(`[nuxt-typesense] ${probe.errors.join(' ')}`)
