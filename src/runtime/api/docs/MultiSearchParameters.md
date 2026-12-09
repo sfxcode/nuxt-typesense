@@ -9,6 +9,9 @@ Name | Type
 ------------ | -------------
 `q` | string
 `queryBy` | string
+`nlQuery` | boolean
+`nlModelId` | string
+`nlQueryPromptCacheTtl` | number
 `queryByWeights` | string
 `textMatchType` | string
 `prefix` | string
@@ -38,6 +41,7 @@ Name | Type
 `highlightAffixNumTokens` | number
 `highlightStartTag` | string
 `highlightEndTag` | string
+`enableHighlightV1` | boolean
 `snippetThreshold` | number
 `dropTokensThreshold` | number
 `dropTokensMode` | [DropTokensMode](DropTokensMode.md)
@@ -45,7 +49,9 @@ Name | Type
 `enableTyposForAlphaNumericalTokens` | boolean
 `filterCuratedHits` | boolean
 `enableSynonyms` | boolean
+`synonymSets` | string
 `enableAnalytics` | boolean
+`analyticsTag` | string
 `synonymPrefix` | boolean
 `demoteSynonymMatch` | boolean
 `synonymNumTypos` | number
@@ -54,10 +60,12 @@ Name | Type
 `curationTags` | string
 `highlightFields` | string
 `rerankHybridMatches` | boolean
+`splitJoinTokens` | string
 `preSegmentedQuery` | boolean
 `preset` | string
 `enableCurations` | boolean
 `prioritizeExactMatch` | boolean
+`maxCandidates` | number
 `prioritizeTokenPosition` | boolean
 `prioritizeNumMatchingFields` | boolean
 `enableTyposForNumericalTokens` | boolean
@@ -81,7 +89,11 @@ Name | Type
 `conversation` | boolean
 `conversationModelId` | string
 `conversationId` | string
+`conversationStream` | boolean
+`collection` | string
+`limitMultiSearches` | number
 `validateFieldNames` | boolean
+`diversityLambda` | number
 
 ## Example
 
@@ -92,6 +104,9 @@ import type { MultiSearchParameters } from ''
 const example = {
   "q": null,
   "queryBy": null,
+  "nlQuery": null,
+  "nlModelId": null,
+  "nlQueryPromptCacheTtl": null,
   "queryByWeights": null,
   "textMatchType": null,
   "prefix": null,
@@ -121,6 +136,7 @@ const example = {
   "highlightAffixNumTokens": null,
   "highlightStartTag": null,
   "highlightEndTag": null,
+  "enableHighlightV1": null,
   "snippetThreshold": null,
   "dropTokensThreshold": null,
   "dropTokensMode": null,
@@ -128,7 +144,9 @@ const example = {
   "enableTyposForAlphaNumericalTokens": null,
   "filterCuratedHits": null,
   "enableSynonyms": null,
+  "synonymSets": synonym_set_1,synonym_set_2,
   "enableAnalytics": null,
+  "analyticsTag": null,
   "synonymPrefix": null,
   "demoteSynonymMatch": null,
   "synonymNumTypos": null,
@@ -137,10 +155,12 @@ const example = {
   "curationTags": null,
   "highlightFields": null,
   "rerankHybridMatches": null,
+  "splitJoinTokens": null,
   "preSegmentedQuery": null,
   "preset": null,
   "enableCurations": null,
   "prioritizeExactMatch": null,
+  "maxCandidates": null,
   "prioritizeTokenPosition": null,
   "prioritizeNumMatchingFields": null,
   "enableTyposForNumericalTokens": null,
@@ -164,7 +184,11 @@ const example = {
   "conversation": null,
   "conversationModelId": null,
   "conversationId": null,
+  "conversationStream": null,
+  "collection": null,
+  "limitMultiSearches": null,
   "validateFieldNames": null,
+  "diversityLambda": null,
 } satisfies MultiSearchParameters
 
 console.log(example)

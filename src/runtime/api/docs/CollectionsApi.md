@@ -18,7 +18,7 @@ All URIs are relative to *http://localhost:8108*
 
 ## createCollection
 
-> CollectionResponse createCollection(collectionSchema)
+> CollectionResponse createCollection(collectionSchema, srcName, copyDocuments)
 
 Create a new collection
 
@@ -44,6 +44,10 @@ async function example() {
   const body = {
     // CollectionSchema | The collection object to be created
     collectionSchema: ...,
+    // string | Name of an existing collection to clone. The new collection copies its fields and settings, but not its `metadata`, and only `name` is read from the request body.  (optional)
+    srcName: srcName_example,
+    // boolean | With `src_name`, also copy the source collection\'s documents. The server only checks that the parameter is present, so any value, including `false`, copies them.  (optional)
+    copyDocuments: true,
   } satisfies CreateCollectionRequest;
 
   try {
@@ -64,6 +68,8 @@ example().catch(console.error);
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
 | **collectionSchema** | [CollectionSchema](CollectionSchema.md) | The collection object to be created | |
+| **srcName** | `string` | Name of an existing collection to clone. The new collection copies its fields and settings, but not its &#x60;metadata&#x60;, and only &#x60;name&#x60; is read from the request body.  | [Optional] [Defaults to `undefined`] |
+| **copyDocuments** | `boolean` | With &#x60;src_name&#x60;, also copy the source collection\&#39;s documents. The server only checks that the parameter is present, so any value, including &#x60;false&#x60;, copies them.  | [Optional] [Defaults to `undefined`] |
 
 ### Return type
 
@@ -161,7 +167,7 @@ example().catch(console.error);
 
 ## deleteCollection
 
-> CollectionResponse deleteCollection(collectionName)
+> CollectionResponse deleteCollection(collectionName, compactStore)
 
 Delete a collection
 
@@ -187,6 +193,8 @@ async function example() {
   const body = {
     // string | The name of the collection to delete
     collectionName: collectionName_example,
+    // boolean | Compact the on-disk store\'s key range for the collection after deleting it, to reclaim disk space immediately. Default: false.  (optional)
+    compactStore: true,
   } satisfies DeleteCollectionRequest;
 
   try {
@@ -207,6 +215,7 @@ example().catch(console.error);
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
 | **collectionName** | `string` | The name of the collection to delete | [Defaults to `undefined`] |
+| **compactStore** | `boolean` | Compact the on-disk store\&#39;s key range for the collection after deleting it, to reclaim disk space immediately. Default: false.  | [Optional] [Defaults to `undefined`] |
 
 ### Return type
 

@@ -8,6 +8,7 @@ Name | Type
 ------------ | -------------
 `fields` | [Array&lt;Field&gt;](Field.md)
 `synonymSets` | Array&lt;string&gt;
+`curationSets` | Array&lt;string&gt;
 `metadata` | object
 
 ## Example
@@ -19,6 +20,7 @@ import type { CollectionUpdateSchema } from ''
 const example = {
   "fields": [{"name":"company_name","type":"string","facet":false},{"name":"num_employees","type":"int32","facet":false},{"name":"country","type":"string","facet":true}],
   "synonymSets": null,
+  "curationSets": null,
   "metadata": null,
 } satisfies CollectionUpdateSchema
 

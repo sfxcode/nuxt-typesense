@@ -1,3 +1,4 @@
+.openapi-generator-ignore
 apis/AnalyticsApi.ts
 apis/CollectionsApi.ts
 apis/ConversationsApi.ts
@@ -48,6 +49,8 @@ docs/CreateAnalyticsRuleRequest.md
 docs/CurationExclude.md
 docs/CurationInclude.md
 docs/CurationItemCreateSchema.md
+docs/CurationItemCreateSchemaDiversity.md
+docs/CurationItemCreateSchemaDiversitySimilarityMetricInner.md
 docs/CurationItemDeleteSchema.md
 docs/CurationItemSchema.md
 docs/CurationRule.md
@@ -70,6 +73,8 @@ docs/FacetCountsStats.md
 docs/Field.md
 docs/FieldEmbed.md
 docs/FieldEmbedModelConfig.md
+docs/FieldEmbedModelConfigServiceAccount.md
+docs/FieldHnswParams.md
 docs/GetCollectionsGetCollectionsParametersParameter.md
 docs/HealthApi.md
 docs/HealthStatus.md
@@ -84,6 +89,7 @@ docs/MultiSearchResult.md
 docs/MultiSearchResultItem.md
 docs/MultiSearchSearchesParameter.md
 docs/NLSearchModelBase.md
+docs/NLSearchModelBaseServiceAccount.md
 docs/NLSearchModelCreateSchema.md
 docs/NLSearchModelDeleteSchema.md
 docs/NLSearchModelSchema.md
@@ -164,6 +170,8 @@ models/CreateAnalyticsRuleRequest.ts
 models/CurationExclude.ts
 models/CurationInclude.ts
 models/CurationItemCreateSchema.ts
+models/CurationItemCreateSchemaDiversity.ts
+models/CurationItemCreateSchemaDiversitySimilarityMetricInner.ts
 models/CurationItemDeleteSchema.ts
 models/CurationItemSchema.ts
 models/CurationRule.ts
@@ -183,6 +191,8 @@ models/FacetCountsStats.ts
 models/Field.ts
 models/FieldEmbed.ts
 models/FieldEmbedModelConfig.ts
+models/FieldEmbedModelConfigServiceAccount.ts
+models/FieldHnswParams.ts
 models/GetCollectionsGetCollectionsParametersParameter.ts
 models/HealthStatus.ts
 models/ImportDocumentsImportDocumentsParametersParameter.ts
@@ -195,6 +205,7 @@ models/MultiSearchResult.ts
 models/MultiSearchResultItem.ts
 models/MultiSearchSearchesParameter.ts
 models/NLSearchModelBase.ts
+models/NLSearchModelBaseServiceAccount.ts
 models/NLSearchModelCreateSchema.ts
 models/NLSearchModelDeleteSchema.ts
 models/NLSearchModelSchema.ts

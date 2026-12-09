@@ -9,6 +9,7 @@ Name | Type
 `modelName` | string
 `apiKey` | string
 `apiUrl` | string
+`url` | string
 `maxBytes` | number
 `temperature` | number
 `systemPrompt` | string
@@ -21,6 +22,7 @@ Name | Type
 `refreshToken` | string
 `clientId` | string
 `clientSecret` | string
+`serviceAccount` | [NLSearchModelBaseServiceAccount](NLSearchModelBaseServiceAccount.md)
 `region` | string
 `maxOutputTokens` | number
 `accountId` | string
@@ -35,6 +37,7 @@ const example = {
   "modelName": null,
   "apiKey": null,
   "apiUrl": null,
+  "url": null,
   "maxBytes": null,
   "temperature": null,
   "systemPrompt": null,
@@ -47,6 +50,7 @@ const example = {
   "refreshToken": null,
   "clientId": null,
   "clientSecret": null,
+  "serviceAccount": null,
   "region": null,
   "maxOutputTokens": null,
   "accountId": null,

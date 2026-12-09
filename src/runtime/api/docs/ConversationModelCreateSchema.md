@@ -15,6 +15,9 @@ Name | Type
 `ttl` | number
 `maxBytes` | number
 `vllmUrl` | string
+`openaiUrl` | string
+`openaiPath` | string
+`url` | string
 
 ## Example
 
@@ -32,6 +35,9 @@ const example = {
   "ttl": null,
   "maxBytes": null,
   "vllmUrl": null,
+  "openaiUrl": null,
+  "openaiPath": null,
+  "url": null,
 } satisfies ConversationModelCreateSchema
 
 console.log(example)

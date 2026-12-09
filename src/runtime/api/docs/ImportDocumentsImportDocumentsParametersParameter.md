@@ -9,6 +9,8 @@ Name | Type
 `batchSize` | number
 `returnId` | boolean
 `remoteEmbeddingBatchSize` | number
+`remoteEmbeddingTimeoutMs` | number
+`remoteEmbeddingNumTries` | number
 `returnDoc` | boolean
 `action` | [IndexAction](IndexAction.md)
 `dirtyValues` | [DirtyValues](DirtyValues.md)
@@ -23,6 +25,8 @@ const example = {
   "batchSize": null,
   "returnId": null,
   "remoteEmbeddingBatchSize": null,
+  "remoteEmbeddingTimeoutMs": null,
+  "remoteEmbeddingNumTries": null,
   "returnDoc": null,
   "action": null,
   "dirtyValues": null,

@@ -11,6 +11,7 @@ Name | Type
 `actions` | Array&lt;string&gt;
 `collections` | Array&lt;string&gt;
 `expiresAt` | number
+`autodelete` | boolean
 
 ## Example
 
@@ -24,6 +25,7 @@ const example = {
   "actions": null,
   "collections": null,
   "expiresAt": null,
+  "autodelete": null,
 } satisfies ApiKeySchema
 
 console.log(example)

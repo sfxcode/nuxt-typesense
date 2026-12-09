@@ -11,6 +11,7 @@ Name | Type
 `validateFieldNames` | boolean
 `nlQuery` | boolean
 `nlModelId` | string
+`nlQueryPromptCacheTtl` | number
 `queryByWeights` | string
 `textMatchType` | string
 `prefix` | string
@@ -42,6 +43,7 @@ Name | Type
 `highlightEndTag` | string
 `enableHighlightV1` | boolean
 `enableAnalytics` | boolean
+`analyticsTag` | string
 `snippetThreshold` | number
 `synonymSets` | string
 `dropTokensThreshold` | number
@@ -87,7 +89,9 @@ Name | Type
 `conversation` | boolean
 `conversationModelId` | string
 `conversationId` | string
+`diversityLambda` | number
 `union` | boolean
+`removeDuplicates` | boolean
 `searches` | [Array&lt;MultiSearchCollectionParameters&gt;](MultiSearchCollectionParameters.md)
 
 ## Example
@@ -102,6 +106,7 @@ const example = {
   "validateFieldNames": null,
   "nlQuery": null,
   "nlModelId": null,
+  "nlQueryPromptCacheTtl": null,
   "queryByWeights": null,
   "textMatchType": null,
   "prefix": null,
@@ -133,6 +138,7 @@ const example = {
   "highlightEndTag": null,
   "enableHighlightV1": null,
   "enableAnalytics": null,
+  "analyticsTag": null,
   "snippetThreshold": null,
   "synonymSets": synonym_set_1,synonym_set_2,
   "dropTokensThreshold": null,
@@ -178,7 +184,9 @@ const example = {
   "conversation": null,
   "conversationModelId": null,
   "conversationId": null,
+  "diversityLambda": null,
   "union": null,
+  "removeDuplicates": null,
   "searches": null,
 } satisfies PresetUpsertSchemaValue
 

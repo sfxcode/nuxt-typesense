@@ -19,6 +19,7 @@ Name | Type
 `effectiveToTs` | number
 `stopProcessing` | boolean
 `id` | string
+`diversity` | [CurationItemCreateSchemaDiversity](CurationItemCreateSchemaDiversity.md)
 
 ## Example
 
@@ -40,6 +41,7 @@ const example = {
   "effectiveToTs": null,
   "stopProcessing": null,
   "id": null,
+  "diversity": null,
 } satisfies CurationItemCreateSchema
 
 console.log(example)

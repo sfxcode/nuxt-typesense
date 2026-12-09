@@ -19,7 +19,7 @@ All URIs are relative to *http://localhost:8108*
 
 ## deleteDocument
 
-> object deleteDocument(collectionName, documentId)
+> object deleteDocument(collectionName, documentId, ignoreNotFound)
 
 Delete a document
 
@@ -47,6 +47,8 @@ async function example() {
     collectionName: collectionName_example,
     // string | The Document ID
     documentId: documentId_example,
+    // boolean | Respond 200 with `{\"id\": documentId}` instead of 404 when the document doesn\'t exist.  (optional)
+    ignoreNotFound: true,
   } satisfies DeleteDocumentRequest;
 
   try {
@@ -68,6 +70,7 @@ example().catch(console.error);
 |------------- | ------------- | ------------- | -------------|
 | **collectionName** | `string` | The name of the collection to search for the document under | [Defaults to `undefined`] |
 | **documentId** | `string` | The Document ID | [Defaults to `undefined`] |
+| **ignoreNotFound** | `boolean` | Respond 200 with &#x60;{\&quot;id\&quot;: documentId}&#x60; instead of 404 when the document doesn\&#39;t exist.  | [Optional] [Defaults to `undefined`] |
 
 ### Return type
 
@@ -244,7 +247,7 @@ example().catch(console.error);
 
 ## getDocument
 
-> object getDocument(collectionName, documentId)
+> object getDocument(collectionName, documentId, includeFields, excludeFields)
 
 Retrieve a document
 
@@ -272,6 +275,10 @@ async function example() {
     collectionName: collectionName_example,
     // string | The Document ID
     documentId: documentId_example,
+    // string | Comma-separated list of fields from the document to include in the response (optional)
+    includeFields: includeFields_example,
+    // string | Comma-separated list of fields from the document to exclude from the response (optional)
+    excludeFields: excludeFields_example,
   } satisfies GetDocumentRequest;
 
   try {
@@ -293,6 +300,8 @@ example().catch(console.error);
 |------------- | ------------- | ------------- | -------------|
 | **collectionName** | `string` | The name of the collection to search for the document under | [Defaults to `undefined`] |
 | **documentId** | `string` | The Document ID | [Defaults to `undefined`] |
+| **includeFields** | `string` | Comma-separated list of fields from the document to include in the response | [Optional] [Defaults to `undefined`] |
+| **excludeFields** | `string` | Comma-separated list of fields from the document to exclude from the response | [Optional] [Defaults to `undefined`] |
 
 ### Return type
 
@@ -398,7 +407,7 @@ example().catch(console.error);
 
 ## indexDocument
 
-> object indexDocument(collectionName, body, action, dirtyValues)
+> object indexDocument(collectionName, body, action, dirtyValues, remoteEmbeddingTimeoutMs, remoteEmbeddingNumTries)
 
 Index a document
 
@@ -430,6 +439,10 @@ async function example() {
     action: action_example,
     // DirtyValues | Dealing with Dirty Data (optional)
     dirtyValues: ...,
+    // number | Timeout (in milliseconds) for fetching remote embeddings. Default: 60000. (optional)
+    remoteEmbeddingTimeoutMs: 56,
+    // number | Number of times to retry fetching remote embeddings. Default: 2. (optional)
+    remoteEmbeddingNumTries: 56,
   } satisfies IndexDocumentRequest;
 
   try {
@@ -453,6 +466,8 @@ example().catch(console.error);
 | **body** | `object` | The document object to be indexed | |
 | **action** | `IndexAction` | Additional action to perform | [Optional] [Defaults to `undefined`] [Enum: create, update, upsert, emplace] |
 | **dirtyValues** | `DirtyValues` | Dealing with Dirty Data | [Optional] [Defaults to `undefined`] [Enum: coerce_or_reject, coerce_or_drop, drop, reject] |
+| **remoteEmbeddingTimeoutMs** | `number` | Timeout (in milliseconds) for fetching remote embeddings. Default: 60000. | [Optional] [Defaults to `undefined`] |
+| **remoteEmbeddingNumTries** | `number` | Number of times to retry fetching remote embeddings. Default: 2. | [Optional] [Defaults to `undefined`] |
 
 ### Return type
 

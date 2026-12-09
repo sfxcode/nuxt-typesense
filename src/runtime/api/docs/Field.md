@@ -16,13 +16,16 @@ Name | Type
 `infix` | boolean
 `reference` | string
 `asyncReference` | boolean
+`cascadeDelete` | boolean
 `numDim` | number
+`hnswParams` | [FieldHnswParams](FieldHnswParams.md)
 `drop` | boolean
 `store` | boolean
 `vecDist` | string
 `rangeIndex` | boolean
 `stem` | boolean
 `stemDictionary` | string
+`truncateLen` | number
 `tokenSeparators` | Array&lt;string&gt;
 `symbolsToIndex` | Array&lt;string&gt;
 `embed` | [FieldEmbed](FieldEmbed.md)
@@ -44,13 +47,16 @@ const example = {
   "infix": true,
   "reference": null,
   "asyncReference": null,
+  "cascadeDelete": null,
   "numDim": 256,
+  "hnswParams": null,
   "drop": true,
   "store": null,
   "vecDist": null,
   "rangeIndex": null,
   "stem": null,
   "stemDictionary": irregular-plurals,
+  "truncateLen": null,
   "tokenSeparators": null,
   "symbolsToIndex": null,
   "embed": null,

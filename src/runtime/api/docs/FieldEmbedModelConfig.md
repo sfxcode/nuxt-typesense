@@ -14,6 +14,10 @@ Name | Type
 `clientId` | string
 `clientSecret` | string
 `projectId` | string
+`region` | string
+`serviceAccount` | [FieldEmbedModelConfigServiceAccount](FieldEmbedModelConfigServiceAccount.md)
+`documentTask` | string
+`queryTask` | string
 `indexingPrefix` | string
 `queryPrefix` | string
 
@@ -32,6 +36,10 @@ const example = {
   "clientId": null,
   "clientSecret": null,
   "projectId": null,
+  "region": null,
+  "serviceAccount": null,
+  "documentTask": null,
+  "queryTask": null,
   "indexingPrefix": null,
   "queryPrefix": null,
 } satisfies FieldEmbedModelConfig

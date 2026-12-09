@@ -10,6 +10,9 @@ Name | Type
 `query` | string
 `match` | string
 `filterBy` | string
+`synonyms` | boolean
+`stem` | boolean
+`stemmingDictionary` | string
 
 ## Example
 
@@ -22,6 +25,9 @@ const example = {
   "query": null,
   "match": null,
   "filterBy": null,
+  "synonyms": null,
+  "stem": null,
+  "stemmingDictionary": null,
 } satisfies CurationRule
 
 console.log(example)

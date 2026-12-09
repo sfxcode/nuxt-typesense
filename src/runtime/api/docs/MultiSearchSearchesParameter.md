@@ -7,6 +7,7 @@
 Name | Type
 ------------ | -------------
 `union` | boolean
+`removeDuplicates` | boolean
 `searches` | [Array&lt;MultiSearchCollectionParameters&gt;](MultiSearchCollectionParameters.md)
 
 ## Example
@@ -17,6 +18,7 @@ import type { MultiSearchSearchesParameter } from ''
 // TODO: Update the object below with actual values
 const example = {
   "union": null,
+  "removeDuplicates": null,
   "searches": null,
 } satisfies MultiSearchSearchesParameter
 

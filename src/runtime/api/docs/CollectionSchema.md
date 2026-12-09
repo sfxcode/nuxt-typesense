@@ -13,6 +13,7 @@ Name | Type
 `synonymSets` | Array&lt;string&gt;
 `enableNestedFields` | boolean
 `symbolsToIndex` | Array&lt;string&gt;
+`curationSets` | Array&lt;string&gt;
 `voiceQueryModel` | [VoiceQueryModelCollectionConfig](VoiceQueryModelCollectionConfig.md)
 `metadata` | object
 
@@ -30,6 +31,7 @@ const example = {
   "synonymSets": null,
   "enableNestedFields": true,
   "symbolsToIndex": null,
+  "curationSets": null,
   "voiceQueryModel": null,
   "metadata": null,
 } satisfies CollectionSchema
