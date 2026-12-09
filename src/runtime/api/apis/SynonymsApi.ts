@@ -297,7 +297,7 @@ export class SynonymsApi extends runtime.BaseAPI {
             query: queryParameters,
         }, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(SynonymItemSchemaFromJSON));
+        return new runtime.JSONApiResponse(response, (jsonValue) => (jsonValue ?? []).map(SynonymItemSchemaFromJSON));
     }
 
     /**
@@ -332,7 +332,7 @@ export class SynonymsApi extends runtime.BaseAPI {
             query: queryParameters,
         }, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(SynonymSetSchemaFromJSON));
+        return new runtime.JSONApiResponse(response, (jsonValue) => (jsonValue ?? []).map(SynonymSetSchemaFromJSON));
     }
 
     /**

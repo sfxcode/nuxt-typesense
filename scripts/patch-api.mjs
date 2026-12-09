@@ -1,6 +1,6 @@
 // Re-applies the manual fixes the OpenAPI generator output needs.
 // Run automatically after `pnpm api-codegen`; safe to run repeatedly.
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const apiDir = new URL('../src/runtime/api/', import.meta.url).pathname
@@ -70,6 +70,12 @@ patch('apis/CollectionsApi.ts', (src) => {
   )
   return flattenQueryParameter(src, 'getCollectionsParameters', 'GetCollectionsGetCollectionsParametersParameterToJSON', file)
 })
+
+// Typesense answers some list endpoints (for example /operations/schema_changes) with `null` when there is
+// nothing to list, and the generated `jsonValue.map(...)` throws on it. Treat null as an empty list.
+for (const file of readdirSync(apiDir + 'apis').filter(f => f.endsWith('.ts'))) {
+  patch(`apis/${file}`, src => src.replaceAll('(jsonValue) => jsonValue.map(', '(jsonValue) => (jsonValue ?? []).map('))
+}
 
 // 2. Error subclass property must be marked `override` (TS 4.3+ noImplicitOverride)
 patch('runtime.ts', src =>

@@ -297,7 +297,7 @@ export class CurationSetsApi extends runtime.BaseAPI {
             query: queryParameters,
         }, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(CurationItemSchemaFromJSON));
+        return new runtime.JSONApiResponse(response, (jsonValue) => (jsonValue ?? []).map(CurationItemSchemaFromJSON));
     }
 
     /**
@@ -332,7 +332,7 @@ export class CurationSetsApi extends runtime.BaseAPI {
             query: queryParameters,
         }, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(CurationSetSchemaFromJSON));
+        return new runtime.JSONApiResponse(response, (jsonValue) => (jsonValue ?? []).map(CurationSetSchemaFromJSON));
     }
 
     /**

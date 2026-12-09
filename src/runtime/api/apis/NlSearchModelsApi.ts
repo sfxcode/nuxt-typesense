@@ -164,7 +164,7 @@ export class NlSearchModelsApi extends runtime.BaseAPI {
             query: queryParameters,
         }, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(NLSearchModelSchemaFromJSON));
+        return new runtime.JSONApiResponse(response, (jsonValue) => (jsonValue ?? []).map(NLSearchModelSchemaFromJSON));
     }
 
     /**

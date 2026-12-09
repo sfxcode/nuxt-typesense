@@ -137,7 +137,7 @@ export class OperationsApi extends runtime.BaseAPI {
             query: queryParameters,
         }, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(SchemaChangeStatusFromJSON));
+        return new runtime.JSONApiResponse(response, (jsonValue) => (jsonValue ?? []).map(SchemaChangeStatusFromJSON));
     }
 
     /**

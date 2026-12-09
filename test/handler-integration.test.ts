@@ -177,6 +177,13 @@ describe('server handlers end to end', () => {
     await expect(handler({ body: {} } as never)).rejects.toMatchObject({ statusCode: 400 })
   })
 
+  it('treats a null list answer from Typesense as an empty list', async () => {
+    // Typesense returns `null` from /operations/schema_changes when no schema change is running
+    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse(200, null)))
+    const { default: handler } = await import('../src/runtime/server/api/typesense/operations/schema_changes.get')
+    expect(await handler({} as never)).toEqual([])
+  })
+
   it('requires an id when upserting synonym items', async () => {
     const { default: handler } = await import('../src/runtime/server/api/typesense/synonyms/[synonymSetName]/items/index')
 

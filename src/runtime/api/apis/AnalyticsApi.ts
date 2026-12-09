@@ -423,7 +423,7 @@ export class AnalyticsApi extends runtime.BaseAPI {
             query: queryParameters,
         }, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(AnalyticsRuleFromJSON));
+        return new runtime.JSONApiResponse(response, (jsonValue) => (jsonValue ?? []).map(AnalyticsRuleFromJSON));
     }
 
     /**

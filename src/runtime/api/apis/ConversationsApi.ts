@@ -164,7 +164,7 @@ export class ConversationsApi extends runtime.BaseAPI {
             query: queryParameters,
         }, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(ConversationModelSchemaFromJSON));
+        return new runtime.JSONApiResponse(response, (jsonValue) => (jsonValue ?? []).map(ConversationModelSchemaFromJSON));
     }
 
     /**

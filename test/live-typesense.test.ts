@@ -89,6 +89,10 @@ describe.skipIf(!url || !apiKey)('proxy handlers against a live Typesense server
     expect(deleted.numDeleted).toBe(2)
   })
 
+  it('answers schema changes with an empty list when none is running', async () => {
+    expect(await call('operations/schema_changes.get', {})).toEqual([])
+  })
+
   it('lists collections with pagination parameters', async () => {
     const list = await call('collections/index.get', { query: { limit: '1' } })
     expect(list.length).toBeLessThanOrEqual(1)
