@@ -85,6 +85,17 @@ describe('server handlers end to end', () => {
     await expect(handler({ params: {}, context: {}, body: {} } as never)).rejects.toMatchObject({ statusCode: 400 })
   })
 
+  it('forwards snake_case search parameters such as vector_query', async () => {
+    const fetchMock = vi.fn(async () => jsonResponse(200, { found: 0, hits: [] }))
+    vi.stubGlobal('fetch', fetchMock)
+    const { default: handler } = await import('../src/runtime/server/api/typesense/documents/[collection]/search.post')
+
+    await handler({ context: { params: { collection: 'products' } }, body: { q: '*', query_by: 'name', vector_query: 'e:([0.1], k:2)' } } as never)
+    const url = String((fetchMock.mock.calls[0] as unknown[])[0])
+    expect(url).toContain('vector_query=')
+    expect(url).toContain('query_by=name')
+  })
+
   it('requires an id when upserting synonym items', async () => {
     const { default: handler } = await import('../src/runtime/server/api/typesense/synonyms/[synonymSetName]/items/index')
 

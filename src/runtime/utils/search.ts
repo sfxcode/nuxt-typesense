@@ -1,0 +1,78 @@
+import type { SearchParameters } from '../api/models'
+
+const toCamel = (key: string) => key.replace(/_([a-z0-9])/g, (_, c: string) => c.toUpperCase())
+
+/**
+ * Typesense documents its parameters in snake_case (`vector_query`, `query_by`), while the generated client
+ * models use camelCase and silently drop unknown keys. Accept both so proxy callers can send either.
+ */
+export function normalizeSearchParameters<T extends object>(params: T): T {
+  if (!params || typeof params !== 'object')
+    return params
+  return Object.fromEntries(Object.entries(params).map(([key, value]) => [toCamel(key), value])) as T
+}
+
+/** Normalizes every entry of a multi-search `searches` body, leaving `union` and other fields untouched. */
+export function normalizeMultiSearchSearches<T extends { searches?: object[] }>(body: T | undefined): T | undefined {
+  if (!body || !Array.isArray(body.searches))
+    return body
+  return { ...body, searches: body.searches.map(normalizeSearchParameters) }
+}
+
+export interface VectorQueryOptions {
+  /** Number of nearest neighbours to return (`k`). */
+  k?: number
+  /** Only consider vectors within this distance. */
+  distanceThreshold?: number
+  /** Weight of the vector score in hybrid search (0-1). */
+  alpha?: number
+  /** Find documents similar to this document id instead of passing a vector. */
+  id?: string
+  /** `ef` search parameter of the HNSW index. */
+  ef?: number
+}
+
+/** Builds Typesense's `vector_query` string, e.g. `embedding:([0.1, 0.2], k:10)`. */
+export function buildVectorQuery(field: string, vector: number[] | undefined, options: VectorQueryOptions = {}) {
+  if (!field)
+    throw new Error('A vector field name is required')
+  if (!vector?.length && !options.id)
+    throw new Error('Either a vector or a document id is required')
+
+  const parts: string[] = []
+  parts.push(vector?.length ? `[${vector.join(',')}]` : '')
+  if (options.id)
+    parts.push(`id:${options.id}`)
+  if (options.k != null)
+    parts.push(`k:${options.k}`)
+  if (options.distanceThreshold != null)
+    parts.push(`distance_threshold:${options.distanceThreshold}`)
+  if (options.alpha != null)
+    parts.push(`alpha:${options.alpha}`)
+  if (options.ef != null)
+    parts.push(`ef:${options.ef}`)
+
+  return `${field}:(${parts.filter(Boolean).join(', ')})`
+}
+
+type Extra = Partial<SearchParameters>
+
+/** Pure vector search: no text query, nearest neighbours of `vector`. */
+export function vectorSearchParameters(field: string, vector: number[], options: VectorQueryOptions = {}, extra: Extra = {}): SearchParameters {
+  return { q: '*', ...extra, vectorQuery: buildVectorQuery(field, vector, options) } as SearchParameters
+}
+
+/** Semantic search: Typesense embeds `q` itself using the auto-embedding field(s). Add text fields to `queryBy` for hybrid search. */
+export function semanticSearchParameters(q: string, queryBy: string | string[], extra: Extra = {}): SearchParameters {
+  return { ...extra, q, queryBy: Array.isArray(queryBy) ? queryBy.join(',') : queryBy } as SearchParameters
+}
+
+/** Conversational search (RAG): answers `q` with the configured conversation model; pass `conversationId` to continue a chat. */
+export function conversationalSearchParameters(q: string, queryBy: string | string[], conversation: { modelId: string, conversationId?: string }, extra: Extra = {}): SearchParameters {
+  return {
+    ...semanticSearchParameters(q, queryBy, extra),
+    conversation: true,
+    conversationModelId: conversation.modelId,
+    ...(conversation.conversationId && { conversationId: conversation.conversationId }),
+  } as SearchParameters
+}

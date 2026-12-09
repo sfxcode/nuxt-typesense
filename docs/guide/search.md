@@ -521,3 +521,35 @@ await $fetch('/api/typesense/collections/products', {
 A single search can also apply synonym sets for that request only with `synonymSets: 'my_synonyms'`. Per-query `curationSets` and `synonymSets` inside multi-search entries are accepted by the client but ignored by Typesense 30.2, so link those sets to the collection instead.
 
 Typesense 30 requires an `id` on every synonym item and curation item.
+
+## Vector, semantic and conversational search
+
+These helpers come with the browser composables (`clientMode`). They only build typed search parameters; the server proxy accepts the same parameters in either `snake_case` (`vector_query`) or `camelCase` (`vectorQuery`).
+
+```ts
+const { vectorSearch, semanticSearch, conversationalSearch, searchDocuments } = useTypesenseDocuments()
+
+// nearest neighbours of a vector -> vector_query "embedding:([0.1,0.2], k:10)"
+await vectorSearch<Product>('products', 'embedding', [0.1, 0.2], { k: 10 })
+
+// Typesense embeds the query itself; add text fields to queryBy for hybrid search
+await semanticSearch<Product>('products', 'running shoes', ['name', 'embedding'])
+
+// RAG with a configured conversation model; pass conversationId to continue a chat
+await conversationalSearch<Product>('products', 'which is the lightest?', 'embedding', { modelId: 'my-model' })
+```
+
+`buildVectorQuery`, `vectorSearchParameters`, `semanticSearchParameters` and `conversationalSearchParameters` are plain functions in `runtime/utils/search` if you need the parameters without a client.
+
+`searchDocuments<T>()` is the typed variant of `searchCollection`: hits are typed as `T`.
+
+## Reactive search with SSR
+
+`useTypesenseSearch` wraps `useAsyncData`: it runs on the server, hydrates on the client and refetches when the collection or parameters change.
+
+```ts
+const q = ref('')
+const { data, status } = useTypesenseSearch<Product>('products', () => ({ q: q.value || '*', queryBy: 'name' }))
+```
+
+The browser composables throw a clear error when `clientMode` is not enabled or the url / api key is missing.

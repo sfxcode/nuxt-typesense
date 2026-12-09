@@ -3,6 +3,7 @@ import { createError, readBody } from 'h3'
 import { useTypesenseServerApi } from '../../../../composables/typesenseServerApi'
 import type { MultiSearchParameters, MultiSearchSearchesParameter } from '../../../../../api/models'
 import { defineTypesenseHandler } from '../../../../composables/typesenseHandler'
+import { normalizeMultiSearchSearches, normalizeSearchParameters } from '../../../../../utils/search'
 
 export default defineTypesenseHandler(async (event) => {
   const config = useRuntimeConfig(event)
@@ -18,7 +19,7 @@ export default defineTypesenseHandler(async (event) => {
   }
 
   return await documentsApi.multiSearch({
-    multiSearchParameters: body.multiSearchParameters,
-    multiSearchSearchesParameter: body.multiSearchSearchesParameter,
+    multiSearchParameters: normalizeSearchParameters(body.multiSearchParameters),
+    multiSearchSearchesParameter: normalizeMultiSearchSearches(body.multiSearchSearchesParameter),
   })
 })
