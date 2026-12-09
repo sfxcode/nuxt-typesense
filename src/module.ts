@@ -4,12 +4,13 @@ import { name, version } from '../package.json'
 import type { ModuleOptions } from './options'
 import { validateTypesenseConfig } from './options'
 import { buildOpenApiDocument } from './openapi'
+import { probeClientKey } from './keyCheck'
 import type { TypesenseRoute } from './routes'
 import { filterTypesenseRoutes, typesenseServerRoutes } from './routes'
 
 declare module 'nuxt/schema' {
   interface RuntimeConfig {
-    typesense: { url: string, apiKey: string }
+    typesense: { url: string, apiKey: string, proxyToken?: string }
   }
   interface PublicRuntimeConfig {
     typesense: { url: string, apiKey: string, clientMode: boolean }
@@ -46,6 +47,13 @@ export default defineNuxtModule<ModuleOptions>({
     if (errors.length)
       throw new Error(`[nuxt-typesense] ${errors.join(' ')}`)
 
+    if (options.clientMode && options.validateClientKey !== false && options.url && options.apiKey) {
+      const probe = await probeClientKey(options.url, options.apiKey)
+      probe.warnings.forEach(message => logger.warn(message))
+      if (probe.errors.length)
+        throw new Error(`[nuxt-typesense] ${probe.errors.join(' ')}`)
+    }
+
     if (options.clientMode) {
       nuxt.options.runtimeConfig.public.typesense = defu(nuxt.options.runtimeConfig.public.typesense,
         {
@@ -60,6 +68,7 @@ export default defineNuxtModule<ModuleOptions>({
         {
           url: options.url,
           apiKey: options.apiKey,
+          ...(options.proxyToken && { proxyToken: options.proxyToken }),
         },
       )
     }

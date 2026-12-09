@@ -4,6 +4,9 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 vi.mock('#imports', () => ({
   useRuntimeConfig: () => ({ typesense: { url: 'http://typesense.test', apiKey: 'key' } }),
 }))
+vi.mock('nitropack/runtime', () => ({
+  useNitroApp: () => ({ hooks: { callHook: async () => {} } }),
+}))
 
 vi.mock('h3', () => {
   class HTTPError extends Error {
@@ -17,6 +20,7 @@ vi.mock('h3', () => {
     createError: (input: { statusCode: number, message: string }) => new HTTPError(input),
     isError: (e: unknown) => e instanceof HTTPError,
     defineEventHandler: <T>(fn: T) => fn,
+    getHeader: () => undefined,
     getRouterParam: (event: { params: Record<string, string> }, name: string) => event.params[name],
     getMethod: (event: { method: string }) => event.method,
     readBody: async (event: { body: unknown }) => event.body,

@@ -88,6 +88,27 @@ export default defineNuxtConfig({
 
 For public sites, combine `readOnly` with your own Nitro middleware (for example session or token checks on `/api/typesense/**`), or use [`clientMode`](#clientmode) with a search-only key.
 
+### `proxyToken` and the `typesense:authorize` hook
+
+The proxy routes are unauthenticated by default. Two ways to protect them (server mode):
+
+- `proxyToken` (or `NUXT_TYPESENSE_PROXY_TOKEN`): every request must send `Authorization: Bearer <proxyToken>`. Suited to server-to-server callers; do not ship it to the browser.
+- The `typesense:authorize` Nitro hook runs before every proxy handler. Throw to reject, for example for session checks:
+
+```ts
+// server/plugins/typesense-auth.ts
+export default defineNitroPlugin((nitroApp) => {
+  nitroApp.hooks.hook('typesense:authorize', async (event) => {
+    if (!(await getUserSession(event)).user)
+      throw createError({ statusCode: 401 })
+  })
+})
+```
+
+### `validateClientKey`
+
+In `clientMode` the module probes `/keys` and `/collections` at build time and fails if the key can read either, so it is not search-only. Defaults to `true`; an unreachable server only warns. Set `validateClientKey: false` to skip (for example for offline builds).
+
 ### `openAPI`
 
 - **Type:** `boolean | { path?: string, title?: string, version?: string, description?: string }`

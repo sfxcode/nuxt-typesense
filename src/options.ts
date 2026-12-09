@@ -3,6 +3,17 @@ export interface ModuleOptions {
   apiKey?: string
   clientMode?: boolean
   /**
+   * In client mode, probe the Typesense server at build time and fail if the key can read
+   * `/keys` or `/collections` (i.e. is not search-only). Defaults to `true`; unreachable servers only warn.
+   */
+  validateClientKey?: boolean
+  /**
+   * Shared secret for the proxy routes (server mode). When set, every request needs
+   * `Authorization: Bearer <proxyToken>`. Prefer `NUXT_TYPESENSE_PROXY_TOKEN` over committing it.
+   * For per-user auth, use the `typesense:authorize` Nitro hook instead.
+   */
+  proxyToken?: string
+  /**
    * Limit which `/api/typesense/*` proxy routes are registered. The proxy uses the
    * server API key, so every registered route is callable by anyone who can reach the app.
    */
