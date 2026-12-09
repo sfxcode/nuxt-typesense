@@ -2,6 +2,7 @@ import { toValue } from 'vue'
 import type { MaybeRefOrGetter } from 'vue'
 import { useAsyncData } from '#app'
 import type { SearchParameters } from '../api/models'
+import { searchCacheKey } from '../utils/search'
 import { useTypesenseDocuments } from './typesenseDocuments'
 import type { TypedSearchResult } from './typesenseDocuments'
 
@@ -22,7 +23,7 @@ export function useTypesenseSearch<T = Record<string, unknown>>(
 
   // a reactive key makes Nuxt refetch whenever the collection or parameters change
   return useAsyncData<TypedSearchResult<T>>(
-    () => options.key ?? `typesense-search:${toValue(collection)}:${JSON.stringify(toValue(parameters))}`,
+    () => options.key ?? searchCacheKey(toValue(collection), toValue(parameters)),
     () => searchDocuments<T>(toValue(collection), toValue(parameters)),
     { immediate: options.immediate },
   )

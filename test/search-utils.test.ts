@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import {
   buildVectorQuery,
+  searchCacheKey,
   camelizeKeys,
   conversationalSearchParameters,
   normalizeMultiSearchSearches,
@@ -37,6 +38,31 @@ describe('camelizeKeys', () => {
     })
     expect(camelizeKeys(null)).toBeNull()
     expect(camelizeKeys('a_b')).toBe('a_b')
+  })
+})
+
+describe('searchCacheKey', () => {
+  it('stays short for large vector queries', () => {
+    const vector = Array.from({ length: 1536 }, (_, i) => Math.sin(i))
+    const key = searchCacheKey('products', vectorSearchParameters('embedding', vector))
+    expect(key.length).toBeLessThan(60)
+  })
+
+  it('is identical for the same parameters in any key order and ignores undefined values', () => {
+    expect(searchCacheKey('c', { q: 'a', queryBy: 'name', page: undefined })).toBe(searchCacheKey('c', { queryBy: 'name', q: 'a' }))
+  })
+
+  it('differs per collection and per parameter value, including nested values', () => {
+    const keys = new Set([
+      searchCacheKey('a', { q: 'x' }),
+      searchCacheKey('b', { q: 'x' }),
+      searchCacheKey('a', { q: 'y' }),
+      searchCacheKey('a', { q: 'x', vectorQuery: 'e:([0.1])' }),
+      searchCacheKey('a', { q: 'x', vectorQuery: 'e:([0.2])' }),
+      searchCacheKey('a', [1, 2]),
+      searchCacheKey('a', [2, 1]),
+    ])
+    expect(keys.size).toBe(7)
   })
 })
 
@@ -93,7 +119,8 @@ describe('browser composables', () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ found: 1, hits: [] }), { status: 200, headers: { 'Content-Type': 'application/json' } })))
     const { useTypesenseSearch } = await import('../src/runtime/composables/typesenseSearch')
     const result = useTypesenseSearch('products', () => ({ q: 'a', queryBy: 'name' })) as unknown as { key: string, run: () => Promise<{ found: number }> }
-    expect(result.key).toBe('typesense-search:products:{"q":"a","queryBy":"name"}')
+    expect(result.key).toBe(searchCacheKey('products', { q: 'a', queryBy: 'name' }))
+    expect(result.key).toMatch(/^typesense-search:products:[0-9a-z]+$/)
     expect((await result.run()).found).toBe(1)
     expect(vi.mocked(fetch).mock.calls[0]![0]).toContain('http://ts.test/collections/products/documents/search')
     vi.unstubAllGlobals()

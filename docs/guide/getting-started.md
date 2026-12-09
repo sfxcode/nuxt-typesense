@@ -25,6 +25,10 @@ docker run -d \
   --api-key=xyz
 ```
 
+::: tip Supported Typesense versions
+The client and the OpenAPI schemas are generated from the Typesense 30.2 spec. The proxy routes and the client key check were verified against live servers running 27.1 and 30.2. Fields added in newer Typesense versions (for example `hnsw_params` or `analytics_tag`) are only sent when you set them, so older servers keep working as long as you do not use them. Newer APIs such as synonym sets and curation sets need a server that has them.
+:::
+
 ### Option 2: Typesense Cloud
 
 Sign up for [Typesense Cloud](https://cloud.typesense.org/) and create a cluster. You'll receive:
