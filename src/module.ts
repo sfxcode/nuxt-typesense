@@ -72,10 +72,16 @@ export default defineNuxtModule<ModuleOptions>({
       addServerImportsDir(resolver.resolve('./runtime/server/composables'))
     }
 
+    // Client mode has no server-side config (the proxy would have no url/apiKey), so don't register routes that cannot work.
+    if (options.clientMode) {
+      logger.info('Client mode: proxy routes are not registered')
+      return
+    }
+
     const routes = filterTypesenseRoutes(typesenseServerRoutes, options.routes)
     registerTypesenseRoutes(routes, resolver)
 
-    if (options.openAPI && !options.clientMode) {
+    if (options.openAPI) {
       const { path = '/api/typesense/openapi.json', ...info } = options.openAPI === true ? {} : options.openAPI
       const document = buildOpenApiDocument(routes, { version, ...info })
 

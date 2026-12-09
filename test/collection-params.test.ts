@@ -1,6 +1,11 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { useTypesenseServerApi } from '../src/runtime/server/composables/typesenseServerApi'
 
+// h3 is provided by Nitro at runtime and is not resolvable from plain vitest
+vi.mock('h3', () => ({
+  createError: (input: { statusCode: number, message: string }) => Object.assign(new Error(input.message), { statusCode: input.statusCode }),
+}))
+
 afterEach(() => {
   vi.unstubAllGlobals()
 })

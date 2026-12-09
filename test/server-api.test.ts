@@ -5,6 +5,11 @@ import { useTypesenseServerApi } from '../src/runtime/server/composables/typesen
 const jsonResponse = (body: unknown) =>
   new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } })
 
+// h3 is provided by Nitro at runtime and is not resolvable from plain vitest
+vi.mock('h3', () => ({
+  createError: (input: { statusCode: number, message: string }) => Object.assign(new Error(input.message), { statusCode: input.statusCode }),
+}))
+
 afterEach(() => {
   vi.unstubAllGlobals()
 })
@@ -31,6 +36,11 @@ describe('validateTypesenseConfig', () => {
 })
 
 describe('useTypesenseServerApi', () => {
+  it('fails fast with a 500 when url or apiKey is missing', () => {
+    expect(() => useTypesenseServerApi(undefined, 'key')).toThrowError(/not configured/i)
+    expect(() => useTypesenseServerApi('http://typesense.test', '')).toThrowError(/not configured/i)
+  })
+
   it('exposes all api clients', () => {
     const api = useTypesenseServerApi('http://typesense.test', 'key')
     expect(Object.keys(api).sort()).toEqual([

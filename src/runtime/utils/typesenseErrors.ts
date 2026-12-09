@@ -40,5 +40,6 @@ export async function describeTypesenseError(error: unknown): Promise<TypesenseE
   if (error instanceof FetchError)
     return { statusCode: 502, message: 'Typesense server is unreachable', cause: error }
 
-  return { statusCode: 500, message: error instanceof Error ? error.message : 'Unexpected error', cause: error }
+  // Unknown errors may carry internals (paths, config); keep the details in `cause` for server logs only.
+  return { statusCode: 500, message: 'Internal server error', cause: error }
 }

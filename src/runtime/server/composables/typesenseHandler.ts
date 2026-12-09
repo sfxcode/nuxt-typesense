@@ -9,7 +9,12 @@ export function defineTypesenseHandler<T extends EventHandlerRequest, D extends 
       return await handler(event)
     }
     catch (error) {
-      throw isError(error) ? error : createError(await describeTypesenseError(error))
+      if (isError(error))
+        throw error
+      const info = await describeTypesenseError(error)
+      if (info.statusCode >= 500 && info.statusCode !== 502)
+        console.error('[nuxt-typesense]', info.cause)
+      throw createError(info)
     }
   })
 }

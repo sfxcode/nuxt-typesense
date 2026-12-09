@@ -68,8 +68,8 @@ describe('describeTypesenseError', () => {
   })
 
   it('wraps unknown errors and non-errors as 500', async () => {
-    expect(await describeTypesenseError(new Error('boom'))).toMatchObject({ statusCode: 500, message: 'boom' })
-    expect(await describeTypesenseError('weird')).toMatchObject({ statusCode: 500, message: 'Unexpected error' })
+    expect(await describeTypesenseError(new Error('boom'))).toMatchObject({ statusCode: 500, message: 'Internal server error' })
+    expect(await describeTypesenseError('weird')).toMatchObject({ statusCode: 500, message: 'Internal server error' })
   })
 
   it('keeps the original error as cause', async () => {
@@ -113,7 +113,7 @@ describe('defineTypesenseHandler', () => {
     const handler = defineTypesenseHandler(async () => {
       throw new TypeError('bad input')
     })
-    await expect(handler(event)).rejects.toMatchObject({ statusCode: 500, message: 'bad input' })
+    await expect(handler(event)).rejects.toMatchObject({ statusCode: 500, message: 'Internal server error' })
   })
 })
 
