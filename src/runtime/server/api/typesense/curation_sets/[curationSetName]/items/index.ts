@@ -1,8 +1,9 @@
 import { useRuntimeConfig } from '#imports'
-import { createError, getMethod, getRouterParam, readBody } from 'h3'
+import { createError, getMethod, getRouterParam } from 'h3'
 import type { CurationItemCreateSchema } from '../../../../../../api/models'
 import { useTypesenseServerApi } from '../../../../../composables/typesenseServerApi'
 import { defineTypesenseHandler } from '../../../../../composables/typesenseHandler'
+import { readModelBody } from '../../../../../composables/typesenseBody'
 
 export default defineTypesenseHandler(async (event) => {
   const config = useRuntimeConfig(event)
@@ -17,7 +18,7 @@ export default defineTypesenseHandler(async (event) => {
     case 'GET':
       return await curationSetsApi.retrieveCurationSetItems({ curationSetName })
     case 'POST': {
-      const curationItemCreateSchema = await readBody<CurationItemCreateSchema>(event)
+      const curationItemCreateSchema = await readModelBody<CurationItemCreateSchema>(event)
       if (!curationItemCreateSchema?.id)
         throw createError({ statusCode: 400, message: 'Curation item id is required' })
       return await curationSetsApi.upsertCurationSetItem({ curationSetName, itemId: curationItemCreateSchema.id, curationItemCreateSchema })

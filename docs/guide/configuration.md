@@ -134,6 +134,12 @@ export default defineNuxtConfig({
 
 Import the file into Postman, Insomnia, or a client generator.
 
+The document uses the real Typesense request and response schemas (copied from the Typesense OpenAPI spec, so generated SDKs and Swagger UI know every field), documents the 400, 401, 404 and 502 responses, and declares the `proxyToken` bearer scheme. When `proxyToken` is set, every operation requires it. Only schemas used by registered routes are included, so `routes.readOnly` and `routes.exclude` shrink the document too.
+
+Request bodies use Typesense's snake_case names (`default_sorting_field`, `num_dim`); camelCase is accepted as well. Free-form objects such as `metadata` and documents are passed through unchanged.
+
+To refresh the schemas for a newer Typesense version, run `pnpm openapi-spec` (optionally with a path or URL to an `openapi.yml`).
+
 ### Runtime config behavior
 
 The module stores credentials in different Nuxt runtime config locations depending on `clientMode`:

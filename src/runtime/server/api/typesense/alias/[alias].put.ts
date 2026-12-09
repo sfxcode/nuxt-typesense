@@ -1,8 +1,9 @@
 import { useRuntimeConfig } from '#imports'
-import { getRouterParam, readBody, createError } from 'h3'
+import { getRouterParam, createError } from 'h3'
 import { useTypesenseServerApi } from '../../../composables/typesenseServerApi'
 import type { CollectionAliasSchema } from '../../../../api'
 import { defineTypesenseHandler } from '../../../composables/typesenseHandler'
+import { readModelBody } from '../../../composables/typesenseBody'
 
 export default defineTypesenseHandler(async (event) => {
   const config = useRuntimeConfig(event)
@@ -17,7 +18,7 @@ export default defineTypesenseHandler(async (event) => {
     })
   }
 
-  const collectionAliasSchema = await readBody<CollectionAliasSchema>(event)
+  const collectionAliasSchema = await readModelBody<CollectionAliasSchema>(event)
 
   return await collectionsApi.upsertAlias({
     aliasName,

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import {
   buildVectorQuery,
+  camelizeKeys,
   conversationalSearchParameters,
   normalizeMultiSearchSearches,
   normalizeSearchParameters,
@@ -18,6 +19,24 @@ describe('normalizeSearchParameters', () => {
     expect(normalizeMultiSearchSearches({ union: true, searches: [{ collection: 'a', query_by: 'n' }] } as never))
       .toEqual({ union: true, searches: [{ collection: 'a', queryBy: 'n' }] })
     expect(normalizeMultiSearchSearches(undefined)).toBeUndefined()
+  })
+})
+
+describe('camelizeKeys', () => {
+  it('converts nested snake_case keys, arrays included, and keeps free-form objects', () => {
+    expect(camelizeKeys({
+      name: 'c',
+      default_sorting_field: 'x',
+      fields: [{ name: 'a', num_dim: 3, embed: { model_config: { model_name: 'm' } } }],
+      metadata: { my_key: 1 },
+    })).toEqual({
+      name: 'c',
+      defaultSortingField: 'x',
+      fields: [{ name: 'a', numDim: 3, embed: { modelConfig: { modelName: 'm' } } }],
+      metadata: { my_key: 1 },
+    })
+    expect(camelizeKeys(null)).toBeNull()
+    expect(camelizeKeys('a_b')).toBe('a_b')
   })
 })
 

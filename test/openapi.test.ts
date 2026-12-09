@@ -1,6 +1,8 @@
 import { describe, it, expect, vi } from 'vitest'
 import { buildOpenApiDocument } from '../src/openapi'
 import { filterTypesenseRoutes, typesenseServerRoutes } from '../src/routes'
+import { routeOperations } from '../src/openapi-operations'
+import spec from '../src/openapi-spec.json'
 
 const httpMethods = ['get', 'post', 'put', 'patch', 'delete']
 
@@ -34,8 +36,9 @@ describe('buildOpenApiDocument', () => {
   it('declares every path parameter as required', () => {
     for (const { path, operation } of operations(doc)) {
       const names = [...path.matchAll(/\{(\w+)\}/g)].map(m => m[1])
-      expect(operation.parameters.map((p: { name: string }) => p.name)).toEqual(names)
-      expect(operation.parameters.every((p: { in: string, required: boolean }) => p.in === 'path' && p.required)).toBe(true)
+      const pathParams = operation.parameters.filter((p: { in: string }) => p.in === 'path')
+      expect(pathParams.map((p: { name: string }) => p.name)).toEqual(names)
+      expect(pathParams.every((p: { required: boolean }) => p.required)).toBe(true)
     }
   })
 
@@ -99,5 +102,65 @@ describe('openapi route handler', () => {
 
     const { default: handler } = await import('../src/runtime/server/openapi.get')
     expect((handler as unknown as () => unknown)()).toBe(generated)
+  })
+})
+
+describe('openapi schemas', () => {
+  const doc = buildOpenApiDocument(typesenseServerRoutes) as any // eslint-disable-line @typescript-eslint/no-explicit-any
+  const routeKeys = typesenseServerRoutes.map(r => `${r.method ?? 'get'} ${r.route}`)
+
+  it('maps only known routes to operations that exist in the Typesense spec', () => {
+    for (const [key, { id }] of Object.entries(routeOperations)) {
+      expect(routeKeys, key).toContain(key)
+      expect(Object.keys(spec.operations), key).toContain(id)
+    }
+  })
+
+  it('describes every route that calls Typesense with a real response schema', () => {
+    for (const { path, method, operation } of operations(doc)) {
+      const schema = operation.responses[200].content[Object.keys(operation.responses[200].content)[0]!].schema
+      const key = `${method} ${path.replace(/\{(\w+)\}/g, ':$1')}`
+      if (routeOperations[key] && !/^(?:delete|post) /.test(key))
+        expect(Object.keys(schema).length, key).toBeGreaterThan(0)
+    }
+  })
+
+  it('resolves every $ref against the included schemas', () => {
+    const refs = [...JSON.stringify(doc).matchAll(/#\/components\/schemas\/(\w+)/g)].map(m => m[1]!)
+    expect(refs.length).toBeGreaterThan(0)
+    for (const name of refs)
+      expect(Object.keys(doc.components.schemas), name).toContain(name)
+  })
+
+  it('uses the Typesense schemas for bodies and responses', () => {
+    expect(doc.paths['/api/typesense/collections'].post.requestBody.content['application/json'].schema).toEqual({ $ref: '#/components/schemas/CollectionSchema' })
+    expect(doc.paths['/api/typesense/collections/{name}'].get.responses[200].content['application/json'].schema).toEqual({ $ref: '#/components/schemas/CollectionResponse' })
+    expect(doc.paths['/api/typesense/documents/{collection}/search'].post.requestBody.content['application/json'].schema).toEqual({ $ref: '#/components/schemas/SearchParameters' })
+    expect(doc.components.schemas.CollectionSchema.properties.default_sorting_field).toBeDefined()
+  })
+
+  it('documents the proxy-specific bodies and the status route', () => {
+    const importBody = doc.paths['/api/typesense/documents/{collection}/import'].post.requestBody.content['application/json'].schema
+    expect(importBody.required).toEqual(['documents'])
+    expect(doc.paths['/api/typesense/status'].get.responses[200].content['application/json'].schema).toEqual({ $ref: '#/components/schemas/TypesenseStatus' })
+    expect(Object.keys(doc.components.schemas)).toContain('TypesenseStatus')
+  })
+
+  it('only keeps override and custom entries that match a registered route', () => {
+    const sample = buildOpenApiDocument(typesenseServerRoutes.filter(r => r.route === '/api/typesense/collections')) as any // eslint-disable-line @typescript-eslint/no-explicit-any
+    expect(Object.keys(sample.components.schemas)).not.toContain('SearchParameters')
+  })
+
+  it('documents forwarded query parameters', () => {
+    const params = doc.paths['/api/typesense/documents/{collection}/export'].get.parameters.filter((p: { in: string }) => p.in === 'query')
+    expect(params.length).toBeGreaterThan(0)
+  })
+
+  it('declares bearer auth and the 401 response, and requires it only when secured', () => {
+    expect(doc.components.securitySchemes.bearerAuth).toMatchObject({ type: 'http', scheme: 'bearer' })
+    expect(doc.security).toBeUndefined()
+    expect(buildOpenApiDocument(typesenseServerRoutes, { secured: true }).security).toEqual([{ bearerAuth: [] }])
+    for (const { operation } of operations(doc))
+      expect(operation.responses[401]).toBeDefined()
   })
 })

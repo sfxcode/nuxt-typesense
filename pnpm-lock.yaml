@@ -246,6 +246,9 @@ importers:
       vue-tsc:
         specifier: ^3.4.1
         version: 3.4.1(typescript@6.0.3)
+      yaml:
+        specifier: ^2.9.1
+        version: 2.9.1
 
 packages:
 

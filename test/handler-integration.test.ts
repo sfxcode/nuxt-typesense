@@ -96,6 +96,16 @@ describe('server handlers end to end', () => {
     expect(url).toContain('query_by=name')
   })
 
+  it('sends snake_case collection schemas to Typesense instead of dropping them', async () => {
+    const fetchMock = vi.fn(async () => jsonResponse(201, { name: 'products', num_documents: 0, fields: [], created_at: 1 }))
+    vi.stubGlobal('fetch', fetchMock)
+    const { default: handler } = await import('../src/runtime/server/api/typesense/collections/index.post')
+
+    await handler({ body: { name: 'products', enable_nested_fields: true, fields: [{ name: 'e', type: 'float[]', num_dim: 3, vec_dist: 'cosine' }] } } as never)
+    const sent = JSON.parse(String((fetchMock.mock.calls[0] as unknown as [string, { body: string }])[1].body))
+    expect(sent).toMatchObject({ enable_nested_fields: true, fields: [{ num_dim: 3, vec_dist: 'cosine' }] })
+  })
+
   it('requires an id when upserting synonym items', async () => {
     const { default: handler } = await import('../src/runtime/server/api/typesense/synonyms/[synonymSetName]/items/index')
 

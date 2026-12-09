@@ -1,7 +1,8 @@
 import { useRuntimeConfig } from '#imports'
-import { createError, getMethod, getRouterParam, readBody } from 'h3'
+import { createError, getMethod, getRouterParam } from 'h3'
 import { useTypesenseServerApi } from '../../../composables/typesenseServerApi'
 import { defineTypesenseHandler } from '../../../composables/typesenseHandler'
+import { readModelBody } from '../../../composables/typesenseBody'
 
 export default defineTypesenseHandler(async (event) => {
   const config = useRuntimeConfig(event)
@@ -16,7 +17,7 @@ export default defineTypesenseHandler(async (event) => {
     case 'GET':
       return await curationSetsApi.retrieveCurationSet({ curationSetName })
     case 'PUT': {
-      const curationSetCreateSchema = await readBody(event)
+      const curationSetCreateSchema = await readModelBody(event)
       return await curationSetsApi.upsertCurationSet({ curationSetName, curationSetCreateSchema })
     }
     case 'DELETE':

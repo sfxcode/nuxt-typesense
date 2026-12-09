@@ -92,7 +92,7 @@ export default defineNuxtModule<ModuleOptions>({
 
     if (options.openAPI) {
       const { path = '/api/typesense/openapi.json', ...info } = options.openAPI === true ? {} : options.openAPI
-      const document = buildOpenApiDocument(routes, { version, ...info })
+      const document = buildOpenApiDocument(routes, { version, secured: !!options.proxyToken, ...info })
 
       nuxt.hook('nitro:config', (nitroConfig) => {
         nitroConfig.virtual ||= {}

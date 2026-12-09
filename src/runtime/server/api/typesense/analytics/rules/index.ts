@@ -1,7 +1,8 @@
 import { useRuntimeConfig } from '#imports'
-import { createError, getMethod, readBody } from 'h3'
+import { createError, getMethod } from 'h3'
 import { useTypesenseServerApi } from '../../../../composables/typesenseServerApi'
 import { defineTypesenseHandler } from '../../../../composables/typesenseHandler'
+import { readModelBody } from '../../../../composables/typesenseBody'
 
 export default defineTypesenseHandler(async (event) => {
   const config = useRuntimeConfig(event)
@@ -11,7 +12,7 @@ export default defineTypesenseHandler(async (event) => {
     case 'GET':
       return await analyticsApi.retrieveAnalyticsRules({})
     case 'POST': {
-      const createAnalyticsRuleRequest = await readBody(event)
+      const createAnalyticsRuleRequest = await readModelBody(event)
       return await analyticsApi.createAnalyticsRule({ createAnalyticsRuleRequest })
     }
     default:

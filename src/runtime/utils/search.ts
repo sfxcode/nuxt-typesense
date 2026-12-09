@@ -76,3 +76,18 @@ export function conversationalSearchParameters(q: string, queryBy: string | stri
     ...(conversation.conversationId && { conversationId: conversation.conversationId }),
   } as SearchParameters
 }
+
+// Free-form user data: keys inside these objects are never renamed
+const FREE_FORM_KEYS = new Set(['metadata', 'document', 'documents'])
+
+/**
+ * Deeply converts snake_case keys to camelCase, the form the generated client models read. Typesense's own
+ * wire format is snake_case, so request bodies may use either. Free-form objects such as `metadata` are kept as sent.
+ */
+export function camelizeKeys<T>(value: T): T {
+  if (Array.isArray(value))
+    return value.map(camelizeKeys) as T
+  if (!value || typeof value !== 'object')
+    return value
+  return Object.fromEntries(Object.entries(value).map(([key, item]) => [toCamel(key), FREE_FORM_KEYS.has(key) ? item : camelizeKeys(item)])) as T
+}
