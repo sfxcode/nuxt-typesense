@@ -9,7 +9,7 @@ export default defineTypesenseHandler(async (event) => {
 
   const query = getQuery(event)
   return await analyticsApi.getAnalyticsEvents({
-    userId: String(query.userId || ''),
+    userId: String(query.userId || query.user_id || ''),
     name: String(query.name || ''),
     n: Number(query.n || 10),
   })

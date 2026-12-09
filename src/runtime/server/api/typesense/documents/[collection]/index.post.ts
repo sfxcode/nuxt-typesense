@@ -21,12 +21,13 @@ export default defineTypesenseHandler(async (event) => {
     document?: object
     action?: IndexAction
     dirtyValues?: DirtyValues
+    dirty_values?: DirtyValues
   }>(event)
 
   return await documentsApi.indexDocument({
     collectionName,
     body: body.document || body,
     action: body.action,
-    dirtyValues: body.dirtyValues,
+    dirtyValues: body.dirtyValues ?? (body.document ? body.dirty_values : undefined),
   })
 })

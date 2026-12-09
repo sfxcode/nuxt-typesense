@@ -24,6 +24,8 @@ import type {
   GetCollectionsGetCollectionsParametersParameter,
   ModelApiResponse,
 } from '../models/index';
+
+import {removeUndefined} from "../../utils/api";
 import {
     CollectionAliasFromJSON,
     CollectionAliasToJSON,
@@ -337,10 +339,10 @@ export class CollectionsApi extends runtime.BaseAPI {
      * List all collections
      */
     async getCollectionsRaw(requestParameters: GetCollectionsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<CollectionResponse>>> {
-        const queryParameters: any = {};
+        let queryParameters: any = {};
 
         if (requestParameters['getCollectionsParameters'] != null) {
-            queryParameters['getCollectionsParameters'] = requestParameters['getCollectionsParameters'];
+          queryParameters = removeUndefined(GetCollectionsGetCollectionsParametersParameterToJSON(requestParameters.getCollectionsParameters));
         }
 
         const headerParameters: runtime.HTTPHeaders = {};

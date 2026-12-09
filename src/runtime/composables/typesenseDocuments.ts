@@ -11,6 +11,7 @@ export type TypedSearchResult<T> = Omit<SearchResult, 'hits'> & {
 export const useTypesenseDocuments = () => {
   const { documentsApi } = useTypesenseApi()
 
+  /** @deprecated `T` is the whole result and is only cast, not checked. Use `searchDocuments<T>`, where `T` is the document type. */
   async function searchCollection<T = object>(collectionName: string, searchParameters: SearchParameters) {
     return await documentsApi.searchCollection({
       collectionName,

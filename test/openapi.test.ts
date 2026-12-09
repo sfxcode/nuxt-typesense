@@ -94,14 +94,43 @@ describe('buildOpenApiDocument', () => {
   })
 })
 
-describe('openapi route handler', () => {
-  it('serves the generated document', async () => {
-    const generated = buildOpenApiDocument(typesenseServerRoutes)
-    vi.doMock('#typesense/openapi', () => ({ default: generated }))
-    vi.doMock('h3', () => ({ defineEventHandler: <T>(fn: T) => fn }))
+const handlerConfig = vi.hoisted(() => ({ typesense: {} as { proxyToken?: string } }))
 
+describe('openapi route handler', () => {
+  const generated = buildOpenApiDocument(typesenseServerRoutes)
+
+  const load = async () => {
+    vi.resetModules()
+    vi.doMock('#typesense/openapi', () => ({ default: generated }))
+    vi.doMock('#imports', () => ({ useRuntimeConfig: () => handlerConfig }))
+    vi.doMock('nitropack/runtime', () => ({ useNitroApp: () => ({ hooks: { callHook: async () => {} } }) }))
+    vi.doMock('h3', () => {
+      class HTTPError extends Error {
+        constructor(public statusCode: number, message: string) {
+          super(message)
+        }
+      }
+      return {
+        createError: (i: { statusCode: number, message: string }) => new HTTPError(i.statusCode, i.message),
+        isError: (e: unknown) => e instanceof HTTPError,
+        defineEventHandler: <T>(fn: T) => fn,
+        getHeader: (event: { headers?: Record<string, string> }, name: string) => event.headers?.[name],
+      }
+    })
     const { default: handler } = await import('../src/runtime/server/openapi.get')
-    expect((handler as unknown as () => unknown)()).toBe(generated)
+    return handler as unknown as (event: unknown) => Promise<unknown>
+  }
+
+  it('serves the generated document', async () => {
+    handlerConfig.typesense = {}
+    expect(await (await load())({})).toBe(generated)
+  })
+
+  it('is protected by proxyToken like the other routes', async () => {
+    handlerConfig.typesense = { proxyToken: 'secret' }
+    const handler = await load()
+    await expect(handler({ headers: {} })).rejects.toMatchObject({ statusCode: 401 })
+    expect(await handler({ headers: { authorization: 'Bearer secret' } })).toBe(generated)
   })
 })
 

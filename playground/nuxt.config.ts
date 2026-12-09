@@ -58,7 +58,7 @@ export default defineNuxtConfig({
     openAPI: !isPublicDemo,
     routes: {
       readOnly: isPublicDemo,
-      exclude: isPublicDemo ? ['/api/typesense/operations', '/api/typesense/metrics.json', '/api/typesense/stats.json'] : [],
+      exclude: isPublicDemo ? ['/api/typesense/operations'] : [],
     },
   },
 

@@ -3,6 +3,7 @@ import { getRouterParam, getQuery, createError } from 'h3'
 import { useTypesenseServerApi } from '../../../../composables/typesenseServerApi'
 import type { ExportDocumentsExportDocumentsParametersParameter } from '../../../../../api/models'
 import { defineTypesenseHandler } from '../../../../composables/typesenseHandler'
+import { camelizeKeys } from '../../../../../utils/search'
 
 export default defineTypesenseHandler(async (event) => {
   const config = useRuntimeConfig(event)
@@ -17,7 +18,7 @@ export default defineTypesenseHandler(async (event) => {
     })
   }
 
-  const query = getQuery(event) as ExportDocumentsExportDocumentsParametersParameter
+  const query = camelizeKeys(getQuery(event)) as ExportDocumentsExportDocumentsParametersParameter
 
   return await documentsApi.exportDocuments({
     collectionName,

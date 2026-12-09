@@ -340,6 +340,39 @@ const { data: collections } = await useAsyncData(
 </template>
 ```
 
+## useTypesenseDocuments()
+
+Search helpers for the browser (`clientMode` with a search-only key).
+
+```ts
+const { searchDocuments, vectorSearch, semanticSearch, conversationalSearch, multiSearch } = useTypesenseDocuments()
+
+const result = await searchDocuments<Product>('products', { q: 'shoes', queryBy: 'name' })
+result.hits?.[0]?.document.name // typed as Product
+```
+
+| Method | Description |
+| --- | --- |
+| `searchDocuments<T>(collection, params)` | Search with hits typed as `T` |
+| `vectorSearch<T>(collection, field, vector, options?, extra?)` | Nearest neighbours of a vector |
+| `semanticSearch<T>(collection, q, queryBy, extra?)` | Typesense embeds `q`; add text fields to `queryBy` for hybrid search |
+| `conversationalSearch<T>(collection, q, queryBy, { modelId, conversationId? }, extra?)` | Conversational search (RAG) |
+| `multiSearch(params, searches?)` | Several searches in one request |
+| `searchCollection(collection, params)` | Deprecated: use `searchDocuments` |
+
+See [Search](/guide/search) for details.
+
+## useTypesenseSearch()
+
+SSR-friendly reactive search built on `useAsyncData`. It refetches when the collection or parameters change.
+
+```ts
+const q = ref('')
+const { data, status } = useTypesenseSearch<Product>('products', () => ({ q: q.value || '*', queryBy: 'name' }))
+```
+
+Options: `{ immediate?: boolean, key?: string }`.
+
 ## Complete Example
 
 Here's a complete example using multiple composables:

@@ -2,6 +2,7 @@ import { useRuntimeConfig } from '#imports'
 import { getRouterParam, readBody, createError } from 'h3'
 import { useTypesenseServerApi } from '../../../../composables/typesenseServerApi'
 import { defineTypesenseHandler } from '../../../../composables/typesenseHandler'
+import { camelizeKeys } from '../../../../../utils/search'
 
 export default defineTypesenseHandler(async (event) => {
   const config = useRuntimeConfig(event)
@@ -20,6 +21,6 @@ export default defineTypesenseHandler(async (event) => {
 
   return await documentsApi.deleteDocuments({
     collectionName,
-    deleteDocumentsParameters: body,
+    deleteDocumentsParameters: camelizeKeys(body),
   })
 })

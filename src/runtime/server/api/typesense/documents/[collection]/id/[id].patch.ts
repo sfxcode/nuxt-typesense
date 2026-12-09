@@ -28,12 +28,13 @@ export default defineTypesenseHandler(async (event) => {
   const body = await readBody<{
     document?: object
     dirtyValues?: DirtyValues
+    dirty_values?: DirtyValues
   }>(event)
 
   return await documentsApi.updateDocument({
     collectionName,
     documentId,
     body: body.document || body,
-    dirtyValues: body.dirtyValues,
+    dirtyValues: body.dirtyValues ?? (body.document ? body.dirty_values : undefined),
   })
 })

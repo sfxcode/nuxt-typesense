@@ -21,6 +21,15 @@ function replaceOnce(src, from, to, file) {
   return src.replace(from, to)
 }
 
+function flattenQueryParameter(src, param, toJson, file) {
+  return replaceOnce(
+    src,
+    `        const queryParameters: any = {};\n\n        if (requestParameters['${param}'] != null) {\n            queryParameters['${param}'] = requestParameters['${param}'];\n        }`,
+    `        let queryParameters: any = {};\n\n        if (requestParameters['${param}'] != null) {\n          queryParameters = removeUndefined(${toJson}(requestParameters.${param}));\n        }`,
+    file,
+  )
+}
+
 // 1. DocumentsApi: search params are query parameters, drop undefined values
 patch('apis/DocumentsApi.ts', (src) => {
   const file = 'apis/DocumentsApi.ts'
@@ -38,7 +47,28 @@ patch('apis/DocumentsApi.ts', (src) => {
       file,
     )
   }
+  // The generator sends these object-valued query parameters as one literal `xxxParameters` key, so Typesense
+  // never sees filter_by, batch_size, action and friends. Spread them into the query string instead.
+  for (const [param, toJson] of [
+    ['deleteDocumentsParameters', 'DeleteDocumentsDeleteDocumentsParametersParameterToJSON'],
+    ['exportDocumentsParameters', 'ExportDocumentsExportDocumentsParametersParameterToJSON'],
+    ['importDocumentsParameters', 'ImportDocumentsImportDocumentsParametersParameterToJSON'],
+    ['updateDocumentsParameters', 'UpdateDocumentsUpdateDocumentsParametersParameterToJSON'],
+  ]) {
+    src = flattenQueryParameter(src, param, toJson, file)
+  }
   return src
+})
+
+patch('apis/CollectionsApi.ts', (src) => {
+  const file = 'apis/CollectionsApi.ts'
+  src = replaceOnce(
+    src,
+    `} from '../models/index';\n`,
+    `} from '../models/index';\n\nimport {removeUndefined} from "../../utils/api";\n`,
+    file,
+  )
+  return flattenQueryParameter(src, 'getCollectionsParameters', 'GetCollectionsGetCollectionsParametersParameterToJSON', file)
 })
 
 // 2. Error subclass property must be marked `override` (TS 4.3+ noImplicitOverride)

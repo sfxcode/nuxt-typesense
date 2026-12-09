@@ -21,6 +21,7 @@ vi.mock('h3', () => {
     isError: (e: unknown) => e instanceof HTTPError,
     defineEventHandler: <T>(fn: T) => fn,
     getHeader: () => undefined,
+    getQuery: (event: { query?: Record<string, string> }) => event.query ?? {},
     getRouterParam: (event: { params: Record<string, string> }, name: string) => event.params[name],
     getMethod: (event: { method: string }) => event.method,
     readBody: async (event: { body: unknown }) => event.body,
@@ -104,6 +105,53 @@ describe('server handlers end to end', () => {
     await handler({ body: { name: 'products', enable_nested_fields: true, fields: [{ name: 'e', type: 'float[]', num_dim: 3, vec_dist: 'cosine' }] } } as never)
     const sent = JSON.parse(String((fetchMock.mock.calls[0] as unknown as [string, { body: string }])[1].body))
     expect(sent).toMatchObject({ enable_nested_fields: true, fields: [{ num_dim: 3, vec_dist: 'cosine' }] })
+  })
+
+  describe('document parameters reach Typesense as query parameters', () => {
+    const urlOf = (mock: ReturnType<typeof vi.fn>) => new URL(String((mock.mock.calls[0] as unknown[])[0]))
+
+    it('export', async () => {
+      const fetchMock = vi.fn(async () => new Response('{}\n', { status: 200 }))
+      vi.stubGlobal('fetch', fetchMock)
+      const { default: handler } = await import('../src/runtime/server/api/typesense/documents/[collection]/export.get')
+      await handler({ params: { collection: 'products' }, query: { filter_by: 'price:>10', include_fields: 'name' } } as never)
+      expect(urlOf(fetchMock).searchParams.get('filter_by')).toBe('price:>10')
+      expect(urlOf(fetchMock).searchParams.get('include_fields')).toBe('name')
+      expect(urlOf(fetchMock).search).not.toContain('exportDocumentsParameters')
+    })
+
+    it('delete by filter', async () => {
+      const fetchMock = vi.fn(async () => jsonResponse(200, { num_deleted: 1 }))
+      vi.stubGlobal('fetch', fetchMock)
+      const { default: handler } = await import('../src/runtime/server/api/typesense/documents/[collection]/delete.post')
+      await handler({ params: { collection: 'products' }, body: { filter_by: 'price:>10', batch_size: 50 } } as never)
+      expect(urlOf(fetchMock).searchParams.get('filter_by')).toBe('price:>10')
+      expect(urlOf(fetchMock).searchParams.get('batch_size')).toBe('50')
+    })
+
+    it('update by filter and import, with snake_case or camelCase', async () => {
+      const fetchMock = vi.fn(async () => jsonResponse(200, { num_updated: 1 }))
+      vi.stubGlobal('fetch', fetchMock)
+      const { default: update } = await import('../src/runtime/server/api/typesense/documents/[collection]/update.post')
+      await update({ params: { collection: 'products' }, body: { documents: { price: 1 }, parameters: { filter_by: 'id:1' } } } as never)
+      expect(urlOf(fetchMock).searchParams.get('filter_by')).toBe('id:1')
+
+      const importMock = vi.fn(async () => new Response('{"success":true}', { status: 200 }))
+      vi.stubGlobal('fetch', importMock)
+      const { default: importer } = await import('../src/runtime/server/api/typesense/documents/[collection]/import.post')
+      await importer({ params: { collection: 'products' }, body: { documents: '{"id":"1"}', parameters: { action: 'upsert', batchSize: 10 } } } as never)
+      expect(urlOf(importMock).searchParams.get('action')).toBe('upsert')
+      expect(urlOf(importMock).searchParams.get('batch_size')).toBe('10')
+    })
+
+    it('collection list pagination', async () => {
+      const fetchMock = vi.fn(async () => jsonResponse(200, []))
+      vi.stubGlobal('fetch', fetchMock)
+      const { default: handler } = await import('../src/runtime/server/api/typesense/collections/index.get')
+      await handler({ query: { limit: '5', exclude_fields: 'fields' } } as never)
+      expect(urlOf(fetchMock).searchParams.get('limit')).toBe('5')
+      expect(urlOf(fetchMock).searchParams.get('exclude_fields')).toBe('fields')
+    })
   })
 
   it('requires an id when upserting synonym items', async () => {

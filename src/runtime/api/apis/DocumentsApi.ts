@@ -187,10 +187,10 @@ export class DocumentsApi extends runtime.BaseAPI {
             );
         }
 
-        const queryParameters: any = {};
+        let queryParameters: any = {};
 
         if (requestParameters['deleteDocumentsParameters'] != null) {
-            queryParameters['deleteDocumentsParameters'] = requestParameters['deleteDocumentsParameters'];
+          queryParameters = removeUndefined(DeleteDocumentsDeleteDocumentsParametersParameterToJSON(requestParameters.deleteDocumentsParameters));
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
@@ -234,10 +234,10 @@ export class DocumentsApi extends runtime.BaseAPI {
             );
         }
 
-        const queryParameters: any = {};
+        let queryParameters: any = {};
 
         if (requestParameters['exportDocumentsParameters'] != null) {
-            queryParameters['exportDocumentsParameters'] = requestParameters['exportDocumentsParameters'];
+          queryParameters = removeUndefined(ExportDocumentsExportDocumentsParametersParameterToJSON(requestParameters.exportDocumentsParameters));
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
@@ -343,10 +343,10 @@ export class DocumentsApi extends runtime.BaseAPI {
             );
         }
 
-        const queryParameters: any = {};
+        let queryParameters: any = {};
 
         if (requestParameters['importDocumentsParameters'] != null) {
-            queryParameters['importDocumentsParameters'] = requestParameters['importDocumentsParameters'];
+          queryParameters = removeUndefined(ImportDocumentsImportDocumentsParametersParameterToJSON(requestParameters.importDocumentsParameters));
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
@@ -633,10 +633,10 @@ export class DocumentsApi extends runtime.BaseAPI {
             );
         }
 
-        const queryParameters: any = {};
+        let queryParameters: any = {};
 
         if (requestParameters['updateDocumentsParameters'] != null) {
-            queryParameters['updateDocumentsParameters'] = requestParameters['updateDocumentsParameters'];
+          queryParameters = removeUndefined(UpdateDocumentsUpdateDocumentsParametersParameterToJSON(requestParameters.updateDocumentsParameters));
         }
 
         const headerParameters: runtime.HTTPHeaders = {};

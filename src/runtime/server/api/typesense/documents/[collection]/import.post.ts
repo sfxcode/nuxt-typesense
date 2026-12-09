@@ -3,6 +3,7 @@ import { getRouterParam, readBody, createError } from 'h3'
 import { useTypesenseServerApi } from '../../../../composables/typesenseServerApi'
 import type { ImportDocumentsImportDocumentsParametersParameter } from '../../../../../api/models'
 import { defineTypesenseHandler } from '../../../../composables/typesenseHandler'
+import { camelizeKeys } from '../../../../../utils/search'
 
 export default defineTypesenseHandler(async (event) => {
   const config = useRuntimeConfig(event)
@@ -32,6 +33,6 @@ export default defineTypesenseHandler(async (event) => {
   return await documentsApi.importDocuments({
     collectionName,
     body: body.documents,
-    importDocumentsParameters: body.parameters,
+    importDocumentsParameters: camelizeKeys(body.parameters),
   })
 })
