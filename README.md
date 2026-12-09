@@ -18,12 +18,16 @@ Try the playground at **https://nuxt-typesense.netlify.app/**. The public demo i
 - 🔒 **Server mode by default** - API key stays on the server, the module registers `/api/typesense/*` proxy routes
 - 🖥️ **Optional client mode** - auto-imported composables that talk to Typesense directly from the browser
 - ⚡️ **Type Safety** - Full TypeScript support, including typed `runtimeConfig.typesense`
-- 🎨 **SSR Compatible** - Works with Nuxt's SSR
+- 🎨 **SSR Compatible** - Works with Nuxt's SSR, including a reactive `useTypesenseSearch` built on `useAsyncData`
+- 🧠 **Vector, semantic and conversational search** - typed helpers on top of the search parameters
+- 🛡️ **Access control for the proxy routes** - `proxyToken`, a `typesense:authorize` Nitro hook, and a read-only allowlist
+- 📄 **OpenAPI description** - the proxy routes with the real Typesense request and response schemas
 
 ## Requirements
 
 - Nuxt `^4.x`
 - Node.js `^22.22.3 || ^24.15.0` (the versions Nuxt 4.6 supports)
+- A Typesense server. The client and the OpenAPI schemas are generated from the Typesense 30.2 spec, and the proxy routes were verified against live servers running 27.1 and 30.2. Newer APIs such as synonym sets and curation sets need a server that has them.
 
 ## Quick Setup
 
@@ -63,6 +67,8 @@ interface ModuleOptions {
   url?: string // Typesense server URL
   apiKey?: string // Typesense API key
   clientMode?: boolean // default: false
+  validateClientKey?: boolean // client mode: probe the server and fail if the key is not search-only (default: true)
+  proxyToken?: string // server mode: require `Authorization: Bearer <proxyToken>` on the proxy routes
   routes?: { readOnly?: boolean, exclude?: string[] } // limit the proxy routes (server mode)
   openAPI?: boolean | { path?: string, title?: string, version?: string, description?: string } // serve /api/typesense/openapi.json (server mode)
 }
@@ -73,13 +79,13 @@ The two modes decide where the key lives and what is available:
 | | Server mode (`clientMode: false`, default) | Client mode (`clientMode: true`) |
 |---|---|---|
 | Key stored in | private `runtimeConfig.typesense` | **public** `runtimeConfig.public.typesense` |
-| Server routes `/api/typesense/*` | ✅ registered | ✅ registered |
+| Server routes `/api/typesense/*` | ✅ registered | ❌ not registered (there is no server key) |
 | Server util `useTypesenseServerApi(url, apiKey)` | ✅ auto-imported in Nitro | ✅ auto-imported in Nitro |
 | Composables (`useTypesenseApi`, …) | ❌ not available | ✅ auto-imported |
 
 > **⚠️ Important**: `clientMode` changes where the key is exposed. In browser mode the key is shipped to every visitor, so use only a **search-only API key** there. Keep admin or write-capable keys in server mode and use the registered `/api/typesense/*` proxy routes or `useTypesenseServerApi()` for private operations.
 >
-> At build time the module throws if `clientMode: true` uses an `apiKey` equal to `TYPESENSE_ADMIN_KEY` or `NUXT_TYPESENSE_ADMIN_KEY`. Other ways of supplying an admin key are not detected.
+> At build time the module throws if `clientMode: true` uses an `apiKey` equal to `TYPESENSE_ADMIN_KEY` or `NUXT_TYPESENSE_ADMIN_KEY`. It also probes your Typesense server with requests that cannot change data (reading `/keys` and `/collections`, and writes that are rejected before they run) and fails the build if the key can do more than search. An unreachable server only warns, and `validateClientKey: false` skips the probe.
 
 ## Usage
 
@@ -103,6 +109,8 @@ const results = await $fetch('/api/typesense/documents/products/search', {
 })
 ```
 
+Request bodies use Typesense's own snake_case names; camelCase (`queryBy`) is accepted as well. Free-form objects such as `metadata` and your documents are passed through unchanged.
+
 Routes registered by the module:
 
 | Area | Routes |
@@ -112,6 +120,10 @@ Routes registered by the module:
 | Aliases | `GET`/`PUT`/`DELETE /api/typesense/alias/:alias` |
 | Documents | `POST /api/typesense/documents/:collection` plus `/search`, `/multi-search`, `/export`, `/import`, `/delete`, `/update`, and `/id/:id` (`GET`/`PATCH`/`DELETE`) |
 | API keys | `GET`/`POST /api/typesense/keys`, `GET`/`DELETE /api/typesense/keys/:id`, `POST /api/typesense/key/scoped/:key` |
+| Search tuning | `/api/typesense/synonym_sets`, `/curation_sets`, `/stopwords`, `/presets` (list, get, `PUT`, `DELETE`; synonym and curation sets also have `/:name/items`), `/stemming/dictionaries` |
+| Analytics | `/api/typesense/analytics/rules`, `/events`, `/flush`, `/status` |
+| Models | `/api/typesense/conversations/models`, `/api/typesense/nl_search_models` (list, create, get, update, delete) |
+| Operations | `GET /debug`, `/metrics.json`, `/stats.json`, `/operations/schema_changes`; `POST /config`, `/operations/snapshot`, `/operations/vote`, `/operations/cache/clear`, `/operations/db/compact` (all under `/api/typesense`) |
 
 See [Server Routes](./docs/api/server-routes.md) for request and response details.
 
@@ -149,11 +161,21 @@ export default defineNuxtConfig({
 
 ```vue
 <script setup lang="ts">
-const { searchCollection } = useTypesenseDocuments()
+const { searchDocuments, vectorSearch, semanticSearch, conversationalSearch } = useTypesenseDocuments()
 const { collectionInfos } = useTypesenseCollections()
 
-const results = await searchCollection('products', { q: 'laptop', queryBy: 'name' })
+// hits are typed as Product
+const results = await searchDocuments<Product>('products', { q: 'laptop', queryBy: 'name' })
 const collections = await collectionInfos()
+
+// nearest neighbours of a vector, semantic/hybrid search and RAG
+await vectorSearch<Product>('products', 'embedding', [0.1, 0.2, 0.3], { k: 10 })
+await semanticSearch<Product>('products', 'running shoes', ['name', 'embedding'])
+await conversationalSearch<Product>('products', 'which is the lightest?', 'embedding', { modelId: 'my-model' })
+
+// SSR-friendly and reactive: refetches when the query changes
+const q = ref('')
+const { data, status } = useTypesenseSearch<Product>('products', () => ({ q: q.value || '*', queryBy: 'name' }))
 
 // Or use the full API client set
 const { documentsApi, healthApi } = useTypesenseApi()
@@ -164,7 +186,7 @@ const apiKey = useTypesenseApiKey()
 </script>
 ```
 
-Available composables: `useTypesenseApi`, `useTypesenseDocuments`, `useTypesenseCollections`, `useTypesenseUrl`, `useTypesenseApiKey`.
+Available composables: `useTypesenseApi`, `useTypesenseDocuments`, `useTypesenseSearch`, `useTypesenseCollections`, `useTypesenseUrl`, `useTypesenseApiKey`. They throw a clear error when `clientMode` is not enabled or the url or key is missing. `searchCollection` still works but is deprecated in favour of `searchDocuments`.
 
 ### Available API clients
 
@@ -189,7 +211,7 @@ Available composables: `useTypesenseApi`, `useTypesenseDocuments`, `useTypesense
 }
 ```
 
-Note that the generated clients use camelCase parameter names (`queryBy`, `filterBy`, `perPage`), not Typesense's snake_case. The proxy routes forward the request body as search parameters, so use the same camelCase names there.
+Note that the generated clients use camelCase parameter names (`queryBy`, `filterBy`, `perPage`), not Typesense's snake_case. The proxy routes accept both spellings in request bodies.
 
 ### Security best practices
 
@@ -202,18 +224,31 @@ Note that the generated clients use camelCase parameter names (`queryBy`, `filte
 
 > **🔒 Security Rule**: If it modifies data, it belongs on the server.
 
-The proxy routes use the server key and have **no built-in authentication**. Limit what is exposed with the `routes` option, and protect `/api/typesense/**` with your own middleware on public sites:
+The proxy routes use the server key, so **anyone who can reach them can use it**. Protect them, and limit what is exposed with the `routes` option:
 
 ```typescript
 typesense: {
+  proxyToken: process.env.NUXT_TYPESENSE_PROXY_TOKEN, // every request needs `Authorization: Bearer <token>`
   routes: {
-    readOnly: true, // GET routes, search and multi-search only (no key listing or debug)
-    exclude: ['/api/typesense/operations'], // drop route groups by prefix
+    readOnly: true, // a reviewed allowlist of read routes plus search and multi-search
+    exclude: ['/api/typesense/operations'], // drop route groups by prefix (typos log a warning)
   },
 }
 ```
 
-See [Configuration](./docs/guide/configuration.md#routes) for details.
+`proxyToken` suits server-to-server callers. For per-user checks, register the `typesense:authorize` Nitro hook, which runs before every proxy route (including the OpenAPI route). Throw to reject:
+
+```typescript
+// server/plugins/typesense-auth.ts
+export default defineNitroPlugin((nitroApp) => {
+  nitroApp.hooks.hook('typesense:authorize', async (event) => {
+    if (!(await getUserSession(event)).user)
+      throw createError({ statusCode: 401 })
+  })
+})
+```
+
+`readOnly` leaves out keys, debug, metrics and stats, document export, and the conversation and NL model routes. See [Configuration](./docs/guide/configuration.md#routes) for details.
 
 ## Development
 
@@ -276,12 +311,19 @@ pnpm run prepack      # build the module
 pnpm run test         # run tests (vitest)
 pnpm run test:watch   # tests in watch mode
 pnpm run lint         # eslint
-pnpm run api-codegen  # regenerate the API client, then apply patches
-pnpm run release      # lint, test, build, version, publish
+pnpm run typecheck    # vue-tsc over the playground and the module
+pnpm run api-codegen  # regenerate the API client and OpenAPI schemas from one spec, then apply patches
+pnpm run openapi-spec # refresh only src/openapi-spec.json
+pnpm run release      # lint, test, build, patch version, publish (also release:minor and release:major)
 pnpm run docs:dev     # documentation dev server
 ```
 
-For a full type check, run `npx nuxi typecheck playground`.
+Tests that talk to a real Typesense are skipped by default. To run them, start a server and set the variables:
+
+```bash
+docker run -d -p 8108:8108 typesense/typesense:30.2 --data-dir /tmp --api-key=xyz
+TYPESENSE_LIVE_URL=http://localhost:8108 TYPESENSE_LIVE_KEY=xyz pnpm run test live-typesense
+```
 
 ### Project structure
 
@@ -289,16 +331,25 @@ For a full type check, run `npx nuxi typecheck playground`.
 nuxt-typesense/
 ├── src/
 │   ├── module.ts                 # Module definition and route registration
+│   ├── options.ts                # Module options and validation
+│   ├── routes.ts                 # Proxy route table and readOnly allowlist
+│   ├── openapi.ts                # OpenAPI document builder
+│   ├── openapi-operations.ts     # Route to Typesense operation mapping
+│   ├── openapi-spec.json         # Typesense schemas (generated, do not edit by hand)
+│   ├── keyCheck.ts               # Client mode key probe
 │   ├── types.ts                  # Shared types
 │   └── runtime/
 │       ├── api/                  # Generated Typesense API client (do not edit by hand)
 │       ├── composables/          # Client-mode composables
 │       ├── server/
 │       │   ├── api/typesense/    # Server route handlers
-│       │   └── composables/      # useTypesenseServerApi
+│       │   └── composables/      # useTypesenseServerApi, defineTypesenseHandler, readModelBody
 │       ├── model/                # TypeScript models
-│       └── utils/                # Helpers (removeUndefined)
-├── scripts/patch-api.mjs         # Fixes applied after api-codegen
+│       └── utils/                # Helpers (removeUndefined, search parameter builders, error mapping)
+├── scripts/
+│   ├── api-codegen.mjs           # Regenerates the client and openapi-spec.json from one spec
+│   ├── patch-api.mjs             # Fixes applied after api-codegen
+│   └── build-openapi-spec.mjs    # Extracts the schemas into src/openapi-spec.json
 ├── playground/                   # Development playground app
 ├── docs/                         # VitePress documentation
 └── test/                         # Vitest tests
@@ -307,12 +358,15 @@ nuxt-typesense/
 ### Regenerating the API client
 
 ```bash
-pnpm run api-codegen
+pnpm run api-codegen   # needs Java for the generator
 ```
 
-This fetches the latest Typesense OpenAPI spec, regenerates `src/runtime/api`, and then runs `scripts/patch-api.mjs`. The generator output needs a few manual fixes, and the script applies them (it is safe to run repeatedly):
+This downloads the latest Typesense OpenAPI spec once, regenerates `src/runtime/api`, runs `scripts/patch-api.mjs`, and rebuilds `src/openapi-spec.json` from the same file, so the client and the OpenAPI schemas never disagree (a test checks this). The generator output needs a few manual fixes, and the patch script applies them (it is safe to run repeatedly):
 
-- `DocumentsApi`: send `searchParameters` and `multiSearchParameters` as query parameters and drop `undefined` values (`removeUndefined`)
+- `DocumentsApi` and `CollectionsApi`: send search, multi-search, delete, export, import, update and collection list parameters as real query parameters and drop `undefined` values (`removeUndefined`). The generator sends some of them as one literal `xxxParameters` key that Typesense ignores.
+- All list endpoints: treat a `null` answer as an empty list (`/operations/schema_changes` returns `null` when nothing is running)
+- Models: reject a request body that leaves out a required list with a `RequiredError` (a 400), not a TypeError
+- A few fields the server supports but the spec lacks, such as linking curation sets to a collection
 - `runtime.ts`: add the `override` modifier on `FetchError.cause`
 - `CreateAnalyticsRuleRequest`: remove a duplicated import
 - `CreateAnalyticsRule200ResponseOneOfInner`: re-add the missing `instanceOf…` type guard

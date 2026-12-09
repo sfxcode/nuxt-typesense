@@ -3,8 +3,24 @@
 The module automatically registers server API routes that proxy requests to your Typesense instance. These routes are available in both SSR and client-side contexts.
 
 ::: warning Security Note
-Server routes use the API key configured in your `nuxt.config.ts` server runtime config, keeping your credentials secure. Never expose your admin API key to the client.
+Server routes use the API key configured in your `nuxt.config.ts` server runtime config, keeping your credentials secure. Never expose your admin API key to the client. The routes are only registered in server mode: with `clientMode: true` there is no server key, so none of them exist.
 :::
+
+## Access control
+
+The routes add no authentication by default, so anyone who can reach your app can use the server key. Protect them:
+
+- `proxyToken` (or the `NUXT_TYPESENSE_PROXY_TOKEN` environment variable): every request, including the OpenAPI route, must send `Authorization: Bearer <token>`. A missing or wrong token is a `401`.
+- The `typesense:authorize` Nitro hook runs before every route. Throw to reject the request, for example for session checks.
+- `routes.readOnly` and `routes.exclude` limit which routes exist at all.
+
+See [Module Options](/guide/configuration#proxytoken-and-the-typesense-authorize-hook) for examples.
+
+## Request bodies
+
+Request bodies use Typesense's own snake_case names (`default_sorting_field`, `query_by`, `filter_by`); camelCase (`queryBy`) is accepted as well. Free-form objects, such as a collection's `metadata` or your documents, are passed through unchanged. A body that leaves out a required list, such as `fields` when creating a collection, is a `400` that names the field.
+
+Parameters that Typesense takes in the query string for `export`, `import`, `delete`, `update` and the collection list are sent as query parameters on `GET` routes and in the JSON body on `POST` routes, as described below.
 
 ## OpenAPI description
 
@@ -19,7 +35,9 @@ Errors from Typesense are passed through with their original status code and mes
 | Typesense returns an error (not found, invalid schema, bad key, ...) | Typesense's status | Typesense's own message |
 | Typesense is unreachable | `502` | `Typesense server is unreachable` |
 | Required parameter missing from the request | `400` | Describes the missing parameter |
-| Anything unexpected | `500` | The error message |
+| Rejected by `proxyToken` or the `typesense:authorize` hook | `401` or the hook's status | `Unauthorized` or the hook's message |
+| Typesense url or key not configured | `500` | Says which setting is missing |
+| Anything unexpected | `500` | `Internal server error` (details go to the server log only) |
 
 ```typescript
 try {
@@ -584,6 +602,70 @@ await $fetch('/api/typesense/stemming/dictionaries/import', {
 ```
 
 Typesense has no endpoint to delete a dictionary once it is imported.
+
+## Search Tuning
+
+All of these take and return the Typesense JSON shapes. Writing a set that already exists replaces it.
+
+| Method | Path | Body | Description |
+|--------|------|------|-------------|
+| `GET` | `/api/typesense/synonym_sets` | | List synonym sets |
+| `GET` / `PUT` / `DELETE` | `/api/typesense/synonym_sets/:synonymSetName` | `PUT`: `{ items: [{ id, synonyms, root? }] }` | Get, create or replace, delete a set |
+| `GET` / `POST` | `/api/typesense/synonym_sets/:synonymSetName/items` | `POST`: `{ id, synonyms }` (`id` required) | List items, add or update one item |
+| `GET` / `PUT` / `DELETE` | `/api/typesense/synonym_sets/:synonymSetName/items/:itemId` | `PUT`: `{ synonyms, root?, locale?, symbols_to_index? }` | One item |
+| `GET` | `/api/typesense/stopwords` | | List stopword sets |
+| `GET` / `PUT` / `DELETE` | `/api/typesense/stopwords/:setId` | `PUT`: `{ stopwords: string[], locale? }` | Get, create or replace, delete a set |
+| `GET` | `/api/typesense/curation_sets` | | List curation sets |
+| `GET` / `PUT` / `DELETE` | `/api/typesense/curation_sets/:curationSetName` | `PUT`: `{ items: [{ id, rule, includes?, excludes? }] }` | Get, create or replace, delete a set |
+| `GET` / `POST` | `/api/typesense/curation_sets/:curationSetName/items` | `POST`: one item with an `id` | List items, add or update one item |
+| `GET` / `PUT` / `DELETE` | `/api/typesense/curation_sets/:curationSetName/items/:itemId` | `PUT`: one item | One item |
+| `GET` | `/api/typesense/presets` | | List presets |
+| `GET` / `PUT` / `DELETE` | `/api/typesense/presets/:presetId` | `PUT`: `{ value: <search parameters> }` | Get, create or replace, delete a preset |
+
+Link sets to a collection with `PATCH /api/typesense/collections/:name` and `{ synonym_sets: [...], curation_sets: [...] }`.
+
+```typescript
+await $fetch('/api/typesense/synonym_sets/shoes', {
+  method: 'PUT',
+  body: { items: [{ id: 'sneakers', synonyms: ['sneakers', 'trainers'] }] },
+})
+```
+
+## Analytics
+
+| Method | Path | Body or query | Description |
+|--------|------|---------------|-------------|
+| `GET` / `POST` | `/api/typesense/analytics/rules` | `POST`: one rule or an array of rules | List or create rules |
+| `GET` / `PUT` / `DELETE` | `/api/typesense/analytics/rules/:ruleName` | `PUT`: the rule changes | One rule |
+| `POST` | `/api/typesense/analytics/events` | `{ name, event_type, data: { user_id, doc_id, doc_ids, q, analytics_tag } }` (all three top-level fields required) | Record an event |
+| `GET` | `/api/typesense/analytics/events` | query: `user_id`, `name`, `n` (default `10`) | Read recent events of a user |
+| `POST` | `/api/typesense/analytics/flush` | none | Flush pending analytics to disk |
+| `GET` | `/api/typesense/analytics/status` | | Analytics counters |
+
+## Conversation and NL Search Models
+
+Both groups have the same five routes: `GET` and `POST` on the collection path, `GET`, `PUT` and `DELETE` on `/:modelId`. Conversation models require `model_name`, `max_bytes` and `history_collection`; most providers also need an `api_key`, which the proxy forwards to Typesense. NL search models take `model_name` plus provider fields such as `api_key`.
+
+| Group | Collection path | Item path |
+|-------|-----------------|-----------|
+| Conversation models (RAG) | `/api/typesense/conversations/models` | `/api/typesense/conversations/models/:modelId` |
+| Natural language search models | `/api/typesense/nl_search_models` | `/api/typesense/nl_search_models/:modelId` |
+
+## Operations and Diagnostics
+
+| Method | Path | Body | Description |
+|--------|------|------|-------------|
+| `GET` | `/api/typesense/debug` | | Typesense version and state |
+| `GET` | `/api/typesense/metrics.json` | | System and Typesense metrics |
+| `GET` | `/api/typesense/stats.json` | | Per-endpoint request statistics |
+| `GET` | `/api/typesense/operations/schema_changes` | | Running schema changes (`[]` when there are none) |
+| `POST` | `/api/typesense/config` | `{ "log-slow-requests-time-ms": 500 }` | Log requests slower than this many milliseconds (`-1` disables) |
+| `POST` | `/api/typesense/operations/snapshot` | `{ snapshotPath }` or `{ snapshot_path }` | Write a snapshot to a directory on the Typesense server |
+| `POST` | `/api/typesense/operations/vote` | none | Trigger a leader election |
+| `POST` | `/api/typesense/operations/cache/clear` | none | Clear the search cache |
+| `POST` | `/api/typesense/operations/db/compact` | none | Compact the database |
+
+`debug`, `metrics.json` and `stats.json` expose server internals, so `readOnly` leaves them out.
 
 ## Error Handling
 

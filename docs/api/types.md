@@ -28,6 +28,32 @@ interface ModuleOptions {
    * @default false
    */
   clientMode?: boolean
+
+  /**
+   * Client mode: probe the server at build time and fail if the key is not search-only
+   * @default true
+   */
+  validateClientKey?: boolean
+
+  /**
+   * Server mode: require `Authorization: Bearer <proxyToken>` on the proxy routes.
+   * Can also be set with NUXT_TYPESENSE_PROXY_TOKEN.
+   */
+  proxyToken?: string
+
+  /** Limit which proxy routes are registered (server mode) */
+  routes?: {
+    readOnly?: boolean
+    exclude?: string[]
+  }
+
+  /** Serve an OpenAPI 3.1 description at /api/typesense/openapi.json (server mode) */
+  openAPI?: boolean | {
+    path?: string
+    title?: string
+    version?: string
+    description?: string
+  }
 }
 ```
 

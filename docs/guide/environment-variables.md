@@ -278,6 +278,8 @@ TYPESENSE_ADMIN_KEY=admin-key-with-full-access
 
 When `clientMode: true`, prefer `TYPESENSE_SEARCH_KEY` and never reuse the admin key. The module throws at build time if the configured key equals `TYPESENSE_ADMIN_KEY` or `NUXT_TYPESENSE_ADMIN_KEY` in client mode; it cannot detect other write-capable keys.
 
+In server mode, set `NUXT_TYPESENSE_PROXY_TOKEN` to require `Authorization: Bearer <token>` on the `/api/typesense/*` routes. It works even when `proxyToken` is not set in `nuxt.config.ts`.
+
 ### 3. Validate Required Variables
 
 ```typescript

@@ -127,7 +127,7 @@ TYPESENSE_API_KEY=your-api-key-here
 
 ## Restrict the Proxy Routes (optional)
 
-In server mode the module registers `/api/typesense/*` routes that use your server API key and have no built-in authentication. For a public site, expose only what you need:
+In server mode the module registers `/api/typesense/*` routes that use your server API key and have no authentication unless you set `proxyToken` or a `typesense:authorize` hook (see [Configuration](/guide/configuration#proxytoken-and-the-typesense-authorize-hook)). For a public site, also expose only what you need:
 
 ```typescript
 export default defineNuxtConfig({
