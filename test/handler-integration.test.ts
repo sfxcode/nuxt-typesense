@@ -154,6 +154,29 @@ describe('server handlers end to end', () => {
     })
   })
 
+  it('sends analytics event data fields to Typesense in snake_case', async () => {
+    const fetchMock = vi.fn(async () => jsonResponse(200, { ok: true }))
+    vi.stubGlobal('fetch', fetchMock)
+    const { default: handler } = await import('../src/runtime/server/api/typesense/analytics/events.post')
+
+    await handler({ body: { event_type: 'click', name: 'products_click', data: { user_id: 'u1', doc_id: 'd1', analyticsTag: 't' } } } as never)
+    const sent = JSON.parse(String((fetchMock.mock.calls[0] as unknown as [string, { body: string }])[1].body))
+    expect(sent).toMatchObject({ event_type: 'click', data: { user_id: 'u1', doc_id: 'd1', analytics_tag: 't' } })
+  })
+
+  it('accepts the slow request log setting under any spelling and requires a number', async () => {
+    const fetchMock = vi.fn(async () => jsonResponse(200, { success: true }))
+    vi.stubGlobal('fetch', fetchMock)
+    const { default: handler } = await import('../src/runtime/server/api/typesense/operations/config.post')
+
+    for (const body of [{ 'log-slow-requests-time-ms': 100 }, { log_slow_requests_time_ms: 100 }, { logSlowRequestsTimeMs: 100 }]) {
+      fetchMock.mockClear()
+      await handler({ body } as never)
+      expect(JSON.parse(String((fetchMock.mock.calls[0] as unknown as [string, { body: string }])[1].body))).toEqual({ 'log-slow-requests-time-ms': 100 })
+    }
+    await expect(handler({ body: {} } as never)).rejects.toMatchObject({ statusCode: 400 })
+  })
+
   it('requires an id when upserting synonym items', async () => {
     const { default: handler } = await import('../src/runtime/server/api/typesense/synonyms/[synonymSetName]/items/index')
 

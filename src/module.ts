@@ -1,6 +1,7 @@
 import { addImportsDir, addServerImportsDir, addServerHandler, createResolver, defineNuxtModule, useLogger } from '@nuxt/kit'
 import { join } from 'node:path'
 import defu from 'defu'
+import type { H3Event } from 'h3'
 import { name, version } from '../package.json'
 import type { ModuleOptions } from './options'
 import { validateTypesenseConfig } from './options'
@@ -15,6 +16,13 @@ declare module 'nuxt/schema' {
   }
   interface PublicRuntimeConfig {
     typesense: { url: string, apiKey: string, clientMode: boolean }
+  }
+}
+
+declare module 'nitropack/types' {
+  interface NitroRuntimeHooks {
+    /** Runs before every proxy route. Throw (for example `createError({ statusCode: 401 })`) to reject the request. */
+    'typesense:authorize': (event: H3Event) => void | Promise<void>
   }
 }
 
