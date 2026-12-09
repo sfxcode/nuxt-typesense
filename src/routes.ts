@@ -111,8 +111,22 @@ const readOnlyPostRoutes = new Set([
   '/api/typesense/documents/:collection/multi-search',
 ])
 
-// GET routes that still return sensitive metadata, so readOnly drops them too
-const readOnlyBlockedPrefixes = ['/api/typesense/keys', '/api/typesense/debug']
+// readOnly is an allowlist: a GET route is only kept when its path is listed here, so a route added to the
+// table later stays hidden from read-only apps until someone reviews it. Keys, debug info, server metrics and stats,
+// conversation and NL model lists, and document export (a full collection dump that bypasses search) are deliberately absent.
+const readOnlyAllowedPrefixes = [
+  '/api/typesense/status',
+  '/api/typesense/collections',
+  '/api/typesense/alias',
+  '/api/typesense/analytics',
+  '/api/typesense/curation_sets',
+  '/api/typesense/documents/:collection/id',
+  '/api/typesense/operations/schema_changes',
+  '/api/typesense/presets',
+  '/api/typesense/stemming',
+  '/api/typesense/stopwords',
+  '/api/typesense/synonym_sets',
+]
 
 const matchesPrefix = (route: string, prefix: string) => route === prefix || route.startsWith(`${prefix}/`)
 
@@ -122,10 +136,17 @@ export function filterTypesenseRoutes(routes: TypesenseRoute[], options: ModuleO
   return routes.filter(({ route, method }) => {
     if (exclude.some(prefix => matchesPrefix(route, prefix)))
       return false
-    if (options.readOnly && readOnlyBlockedPrefixes.some(prefix => matchesPrefix(route, prefix)))
-      return false
-    if (options.readOnly && method && method !== 'get' && !(method === 'post' && readOnlyPostRoutes.has(route)))
-      return false
-    return true
+    if (!options.readOnly)
+      return true
+    if (method && method !== 'get')
+      return method === 'post' && readOnlyPostRoutes.has(route)
+    return readOnlyAllowedPrefixes.some(prefix => matchesPrefix(route, prefix))
   })
+}
+
+/** `exclude` entries that match no route, usually a typo that would leave the route exposed. */
+export function unmatchedExcludes(routes: TypesenseRoute[], exclude: string[] = []) {
+  return exclude
+    .map(prefix => prefix.replace(/\/+$/, ''))
+    .filter(prefix => !routes.some(({ route }) => matchesPrefix(route, prefix)))
 }

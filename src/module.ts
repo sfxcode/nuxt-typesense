@@ -6,7 +6,7 @@ import { validateTypesenseConfig } from './options'
 import { buildOpenApiDocument } from './openapi'
 import { probeClientKey } from './keyCheck'
 import type { TypesenseRoute } from './routes'
-import { filterTypesenseRoutes, typesenseServerRoutes } from './routes'
+import { filterTypesenseRoutes, typesenseServerRoutes, unmatchedExcludes } from './routes'
 
 declare module 'nuxt/schema' {
   interface RuntimeConfig {
@@ -86,6 +86,9 @@ export default defineNuxtModule<ModuleOptions>({
       logger.info('Client mode: proxy routes are not registered')
       return
     }
+
+    unmatchedExcludes(typesenseServerRoutes, options.routes?.exclude)
+      .forEach(prefix => logger.warn(`routes.exclude \`${prefix}\` matches no proxy route; check for a typo.`))
 
     const routes = filterTypesenseRoutes(typesenseServerRoutes, options.routes)
     registerTypesenseRoutes(routes, resolver)

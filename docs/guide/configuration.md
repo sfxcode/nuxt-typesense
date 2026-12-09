@@ -83,8 +83,10 @@ export default defineNuxtConfig({
 })
 ```
 
-- `readOnly` keeps `GET` routes, `/api/typesense/status`, and the `search` and `multi-search` POST routes. Key listing (`/api/typesense/keys`) and `/api/typesense/debug` are dropped as well, because they return sensitive metadata.
+- `readOnly` keeps `GET` routes, `/api/typesense/status`, and the `search` and `multi-search` POST routes. Key listing (`/api/typesense/keys`), `/api/typesense/debug`, `metrics.json`, `stats.json`, the conversation and NL model lists, and document `export` are dropped as well, because they return sensitive metadata or bypass what search would show.
 - `exclude` removes a route and everything beneath it, so `/api/typesense/key` does not match `/api/typesense/keys`.
+- `readOnly` is an allowlist: a route added in a future version stays hidden from read-only apps until it is reviewed and listed.
+- An `exclude` entry that matches no route logs a warning at startup, since a typo would leave the route exposed.
 
 For public sites, combine `readOnly` with your own Nitro middleware (for example session or token checks on `/api/typesense/**`), or use [`clientMode`](#clientmode) with a search-only key.
 

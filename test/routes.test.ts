@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
-import { filterTypesenseRoutes, typesenseServerRoutes } from '../src/routes'
+import { fileURLToPath } from 'node:url'
+import { filterTypesenseRoutes, typesenseServerRoutes, unmatchedExcludes } from '../src/routes'
 
 const srcDir = resolve(__dirname, '../src')
 const apiDir = join(srcDir, 'runtime/server/api/typesense')
@@ -116,5 +117,46 @@ describe('filterTypesenseRoutes', () => {
       'post /api/typesense/documents/:collection/search',
       'post /api/typesense/documents/:collection/multi-search',
     ])
+  })
+})
+
+describe('route table', () => {
+  it('points every route at an existing handler file', () => {
+    for (const { route, method, handler } of typesenseServerRoutes) {
+      const file = fileURLToPath(new URL(`../src/${handler.replace('./', '')}.ts`, import.meta.url))
+      expect(existsSync(file), `${method ?? 'get'} ${route} -> ${handler}`).toBe(true)
+    }
+  })
+
+  it('has no duplicate method and route pairs', () => {
+    const keys = typesenseServerRoutes.map(r => `${r.method ?? 'get'} ${r.route}`)
+    expect(new Set(keys).size).toBe(keys.length)
+  })
+
+  it('pins the read-only surface so new routes need a conscious decision', () => {
+    const kept = filterTypesenseRoutes(typesenseServerRoutes, { readOnly: true }).map(r => `${r.method ?? 'get'} ${r.route}`)
+    expect(kept).toHaveLength(27)
+    expect(kept.filter(r => !r.startsWith('get '))).toEqual([
+      'post /api/typesense/documents/:collection/search',
+      'post /api/typesense/documents/:collection/multi-search',
+    ])
+  })
+
+  it('keeps sensitive reads out of readOnly', () => {
+    const kept = filterTypesenseRoutes(typesenseServerRoutes, { readOnly: true }).map(r => r.route)
+    for (const hidden of ['/api/typesense/keys', '/api/typesense/debug', '/api/typesense/metrics.json', '/api/typesense/stats.json', '/api/typesense/conversations/models', '/api/typesense/nl_search_models', '/api/typesense/documents/:collection/export'])
+      expect(kept, hidden).not.toContain(hidden)
+    expect(kept).toContain('/api/typesense/documents/:collection/id/:id')
+  })
+
+  it('does not keep unlisted routes under readOnly', () => {
+    const extra = [{ route: '/api/typesense/brand_new', method: 'get' as const, handler: './x' }]
+    expect(filterTypesenseRoutes(extra, { readOnly: true })).toEqual([])
+    expect(filterTypesenseRoutes(extra, {})).toEqual(extra)
+  })
+
+  it('reports exclude entries that match no route', () => {
+    expect(unmatchedExcludes(typesenseServerRoutes, ['/api/typesense/keys', '/api/typesense/colections/', '/api/typesense/key'])).toEqual(['/api/typesense/colections'])
+    expect(unmatchedExcludes(typesenseServerRoutes)).toEqual([])
   })
 })
