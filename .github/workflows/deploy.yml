@@ -22,9 +22,13 @@ jobs:
           cache: pnpm
 
       - name: Install dependencies
-        run: pnpm install
+        run: pnpm install --frozen-lockfile
 
       - run: pnpm dev:prepare
+
+      - run: pnpm lint
+
+      - run: pnpm test
 
       - run: pnpm dev:build
 

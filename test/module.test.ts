@@ -5,6 +5,7 @@ import { typesenseServerRoutes } from '../src/routes'
 const kit = vi.hoisted(() => ({
   logger: { warn: vi.fn(), info: vi.fn(), success: vi.fn() },
   addServerHandler: vi.fn(),
+  addImports: vi.fn(),
   addImportsDir: vi.fn(),
   addServerImportsDir: vi.fn(),
 }))
@@ -13,6 +14,7 @@ vi.mock('@nuxt/kit', () => ({
   useLogger: () => kit.logger,
   createResolver: () => ({ resolve: (path: string) => path }),
   addServerHandler: kit.addServerHandler,
+  addImports: kit.addImports,
   addImportsDir: kit.addImportsDir,
   addServerImportsDir: kit.addServerImportsDir,
 }))
@@ -53,6 +55,7 @@ describe('module setup in server mode', () => {
     expect(handlers()).toHaveLength(typesenseServerRoutes.length)
     expect(kit.addServerImportsDir).toHaveBeenCalledOnce()
     expect(kit.addImportsDir).not.toHaveBeenCalled()
+    expect(kit.addImports).toHaveBeenCalledWith(expect.objectContaining({ name: 'useTypesenseProxy' }))
     expect(keyCheck.verifyClientKey).not.toHaveBeenCalled()
   })
 

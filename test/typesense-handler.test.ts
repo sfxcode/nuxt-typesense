@@ -151,7 +151,7 @@ describe('defineTypesenseHandler authorization', () => {
     const { createError } = await import('h3')
     mocks.callHook.mockRejectedValueOnce(createError({ statusCode: 403, message: 'Forbidden' }))
     await expect(run()).rejects.toMatchObject({ statusCode: 403 })
-    expect(mocks.callHook).toHaveBeenCalledWith('typesense:authorize', expect.anything())
+    expect(mocks.callHook).toHaveBeenCalledWith('typesense:authorize', expect.anything(), expect.anything())
   })
 })
 
@@ -161,5 +161,35 @@ describe('useTypesenseError', () => {
 
     expect(await describeError(new ResponseError(jsonResponse(404, { message: 'Not Found' })))).toMatchObject({ statusCode: 404, message: 'Not Found' })
     expect(await describeError(new FetchError(new Error('offline')))).toMatchObject({ statusCode: 502 })
+  })
+})
+
+describe('defineTypesenseHandler route metadata and path params', () => {
+  const makeEvent = (params: Record<string, string>) => ({
+    headers: {},
+    path: '/api/typesense/alias/x',
+    method: 'GET',
+    context: { params, matchedRoute: { path: '/api/typesense/alias/:alias' } },
+  }) as never
+
+  it('passes route metadata as the second hook argument', async () => {
+    mocks.config = {}
+    mocks.callHook.mockClear()
+    const event = makeEvent({ alias: 'a' })
+    await (defineTypesenseHandler(async () => 'ok') as unknown as (e: unknown) => Promise<unknown>)(event)
+    expect(mocks.callHook).toHaveBeenCalledWith('typesense:authorize', event, { route: '/api/typesense/alias/:alias', method: 'GET', params: { alias: 'a' } })
+  })
+
+  it('rejects "." and ".." path params with 400', async () => {
+    mocks.config = {}
+    const handler = defineTypesenseHandler(async () => 'ok') as unknown as (e: unknown) => Promise<unknown>
+    for (const value of ['.', '..', '%2e%2e'])
+      await expect(handler(makeEvent({ alias: value }))).rejects.toMatchObject({ statusCode: 400 })
+  })
+
+  it('injects the clients into two-argument handlers', async () => {
+    mocks.config = { typesense: { url: 'http://localhost:8108', apiKey: 'k' } } as never
+    const handler = defineTypesenseHandler(async (_event, api) => Object.keys(api)) as unknown as (e: unknown) => Promise<string[]>
+    expect(await handler(makeEvent({}))).toContain('collectionsApi')
   })
 })

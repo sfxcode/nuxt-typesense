@@ -1,4 +1,4 @@
-import { addImportsDir, addServerImportsDir, addServerHandler, createResolver, defineNuxtModule, useLogger } from '@nuxt/kit'
+import { addImports, addImportsDir, addServerImportsDir, addServerHandler, createResolver, defineNuxtModule, useLogger } from '@nuxt/kit'
 import { join } from 'node:path'
 import defu from 'defu'
 import { name, version } from '../package.json'
@@ -21,7 +21,10 @@ declare module 'nuxt/schema' {
 declare module 'nitropack/types' {
   interface NitroRuntimeHooks {
     /** Runs before every proxy route. Throw (for example `createError({ statusCode: 401 })`) to reject the request. */
-    'typesense:authorize': (event: Parameters<NitroRuntimeHooks['request']>[0]) => void | Promise<void>
+    'typesense:authorize': (
+      event: Parameters<NitroRuntimeHooks['request']>[0],
+      context: { route: string, method: string, params: Record<string, string> },
+    ) => void | Promise<void>
   }
 }
 
@@ -47,6 +50,7 @@ export default defineNuxtModule<ModuleOptions>({
     name: name,
     version: version,
     configKey: 'typesense',
+    compatibility: { nuxt: '>=4.0.0' },
   },
   async setup(options, nuxt) {
     const { warnings, errors } = validateTypesenseConfig(options)
@@ -95,6 +99,7 @@ export default defineNuxtModule<ModuleOptions>({
     if (options.clientMode)
       addImportsDir(resolver.resolve('./runtime/composables'))
     else {
+      addImports({ name: 'useTypesenseProxy', from: resolver.resolve('./runtime/composables/typesenseProxy') })
       addServerImportsDir(resolver.resolve('./runtime/server/composables'))
     }
 

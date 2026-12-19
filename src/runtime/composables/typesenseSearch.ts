@@ -25,6 +25,10 @@ export function useTypesenseSearch<T = Record<string, unknown>>(
   return useAsyncData<TypedSearchResult<T>>(
     () => options.key ?? searchCacheKey(toValue(collection), toValue(parameters)),
     () => searchDocuments<T>(toValue(collection), toValue(parameters)),
-    { immediate: options.immediate },
+    {
+      immediate: options.immediate,
+      // a custom key is static, so watch the inputs explicitly (the default key already changes with them)
+      ...(options.key && { watch: [() => toValue(collection), () => toValue(parameters)] }),
+    },
   )
 }

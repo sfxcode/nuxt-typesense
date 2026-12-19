@@ -1,6 +1,6 @@
 import type { SearchParameters, SearchResult, SearchResultHit, MultiSearchParameters, MultiSearchSearchesParameter } from '../api/models'
 import type { VectorQueryOptions } from '../utils/search'
-import { conversationalSearchParameters, semanticSearchParameters, vectorSearchParameters } from '../utils/search'
+import { conversationalSearchParameters, normalizeMultiSearchSearches, normalizeSearchParameters, semanticSearchParameters, vectorSearchParameters } from '../utils/search'
 import { useTypesenseApi } from './typesenseApi'
 
 /** A search result whose hit documents are typed as `T`. */
@@ -15,13 +15,13 @@ export const useTypesenseDocuments = () => {
   async function searchCollection<T = object>(collectionName: string, searchParameters: SearchParameters) {
     return await documentsApi.searchCollection({
       collectionName,
-      searchParameters,
+      searchParameters: normalizeSearchParameters(searchParameters),
     }) as Promise<T>
   }
 
   /** Like `searchCollection`, but typed: `T` is the document type and the result is a `TypedSearchResult<T>`. */
   async function searchDocuments<T = Record<string, unknown>>(collectionName: string, searchParameters: SearchParameters) {
-    return await documentsApi.searchCollection({ collectionName, searchParameters }) as unknown as TypedSearchResult<T>
+    return await documentsApi.searchCollection({ collectionName, searchParameters: normalizeSearchParameters(searchParameters) }) as unknown as TypedSearchResult<T>
   }
 
   /** Nearest-neighbour search on a vector field. */
@@ -41,8 +41,8 @@ export const useTypesenseDocuments = () => {
 
   async function multiSearch(multiSearchParameters: MultiSearchParameters, searches?: MultiSearchSearchesParameter) {
     return await documentsApi.multiSearch({
-      multiSearchParameters,
-      multiSearchSearchesParameter: searches,
+      multiSearchParameters: normalizeSearchParameters(multiSearchParameters),
+      multiSearchSearchesParameter: normalizeMultiSearchSearches(searches),
     })
   }
 

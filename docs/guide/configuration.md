@@ -100,12 +100,19 @@ Two ways to protect the proxy routes (server mode). Setting `proxyToken` also re
 ```ts
 // server/plugins/typesense-auth.ts
 export default defineNitroPlugin((nitroApp) => {
-  nitroApp.hooks.hook('typesense:authorize', async (event) => {
+  nitroApp.hooks.hook('typesense:authorize', async (event, { route, method, params }) => {
     if (!(await getUserSession(event)).user)
       throw createError({ statusCode: 401 })
+    // route is the matched pattern, e.g. /api/typesense/collections/:collectionName
+    if (method !== 'GET' && route.includes('/keys'))
+      throw createError({ statusCode: 403 })
   })
 })
 ```
+
+The second argument carries the route metadata `{ route, method, params }`. Path parameters that are `.` or `..` are rejected with `400` before the hook runs.
+
+Handlers can receive ready-made clients: `defineTypesenseHandler((event, { collectionsApi }) => ...)`. Existing one-argument handlers keep working.
 
 ### `unsafeAllowPublic`
 
