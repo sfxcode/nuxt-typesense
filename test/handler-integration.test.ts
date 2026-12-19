@@ -103,6 +103,24 @@ describe('server handlers end to end', () => {
     await expect(handler({} as never)).rejects.toMatchObject({ statusCode: 401 })
   })
 
+  it('status reports health without a version when the key may not call /debug', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (input: unknown) =>
+      String(input).includes('/debug')
+        ? jsonResponse(401, { message: 'Forbidden - a valid `x-typesense-api-key` header must be sent.' })
+        : jsonResponse(200, { ok: true })))
+    const { default: handler } = await import('../src/runtime/server/api/typesense/status')
+
+    await expect(handler({} as never)).resolves.toMatchObject({ name: 'TYPESENSE', healthy: true, version: undefined })
+  })
+
+  it('status includes the version when /debug is allowed', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (input: unknown) =>
+      String(input).includes('/debug') ? jsonResponse(200, { version: '29.0' }) : jsonResponse(200, { ok: true })))
+    const { default: handler } = await import('../src/runtime/server/api/typesense/status')
+
+    await expect(handler({} as never)).resolves.toMatchObject({ healthy: true, version: '29.0' })
+  })
+
   it('rejects a missing collection name with 400', async () => {
     const { default: handler } = await import('../src/runtime/server/api/typesense/documents/[collection]/search.post')
 
