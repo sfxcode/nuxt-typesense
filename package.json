@@ -1,6 +1,10 @@
 {
   "name": "@sfxcode/nuxt-typesense",
   "version": "1.5.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sfxcode/nuxt-typesense.git"
+  },
   "license": "MIT",
   "type": "module",
   "exports": {
@@ -25,9 +29,9 @@
     "dev": "nuxi dev playground",
     "dev:build": "nuxi build playground",
     "dev:prepare": "nuxt-module-build build --stub && nuxt-module-build prepare && nuxi prepare playground",
-    "release": "npm run lint && npm run typecheck && npm run test && npm run prepack && changelogen --patch --release && npm publish --access=public && git push --follow-tags",
-    "release:minor": "npm run lint && npm run typecheck && npm run test && npm run prepack && changelogen --minor --release && npm publish --access=public && git push --follow-tags",
-    "release:major": "npm run lint && npm run typecheck && npm run test && npm run prepack && changelogen --major --release && npm publish --access=public && git push --follow-tags",
+    "release": "npm run lint && npm run typecheck && npm run test && npm run prepack && changelogen --patch --release && git push --follow-tags",
+    "release:minor": "npm run lint && npm run typecheck && npm run test && npm run prepack && changelogen --minor --release && git push --follow-tags",
+    "release:major": "npm run lint && npm run typecheck && npm run test && npm run prepack && changelogen --major --release && git push --follow-tags",
     "lint": "eslint .",
     "typecheck": "vue-tsc --noEmit -p playground",
     "test": "vitest run",

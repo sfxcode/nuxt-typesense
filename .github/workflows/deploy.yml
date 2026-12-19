@@ -34,10 +34,13 @@ jobs:
 
       - run: pnpm dev:build
 
-      - name: Publish to npm with provenance
-        run: pnpm publish --provenance --access public --no-git-checks
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      # npm trusted publishing (OIDC): no token secret, provenance is generated automatically.
+      # Needs npm >= 11.5.1 and a trusted publisher configured on npmjs.com for this workflow.
+      - name: Update npm
+        run: npm install -g npm@latest
+
+      - name: Publish to npm (trusted publishing)
+        run: npm publish --access public
 
       - name: Update CHANGELOG
         id: changelog
