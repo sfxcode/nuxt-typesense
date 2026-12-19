@@ -16,6 +16,12 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    groups:
+      # minor and patch updates arrive in one pull request; majors stay separate so they get reviewed on their own
+      npm-minor-patch:
+        update-types:
+          - minor
+          - patch
     commit-message:
       prefix: "chore"
       prefix-development: "chore"
