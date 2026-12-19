@@ -11,3 +11,11 @@ updates:
           - "*"
     commit-message:
       prefix: "ci"
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: "chore"
+      prefix-development: "chore"
