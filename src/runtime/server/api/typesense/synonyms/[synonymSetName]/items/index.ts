@@ -1,14 +1,9 @@
-import { useRuntimeConfig } from '#imports'
 import { createError, getMethod, getRouterParam } from 'h3'
 import type { SynonymItemUpsertSchema } from '../../../../../../api/models'
-import { useTypesenseServerApi } from '../../../../../composables/typesenseServerApi'
 import { defineTypesenseHandler } from '../../../../../composables/typesenseHandler'
 import { readModelBody } from '../../../../../composables/typesenseBody'
 
-export default defineTypesenseHandler(async (event) => {
-  const config = useRuntimeConfig(event)
-  const { synonymsApi } = useTypesenseServerApi(config.typesense.url, config.typesense.apiKey)
-
+export default defineTypesenseHandler(async (event, { synonymsApi }) => {
   const synonymSetName = getRouterParam(event, 'synonymSetName')
   if (!synonymSetName) {
     throw createError({ statusCode: 400, message: 'Synonym set name is required' })

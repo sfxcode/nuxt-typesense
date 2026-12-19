@@ -1,11 +1,9 @@
 import { useRuntimeConfig } from '#imports'
 import { createError } from 'h3'
-import { useTypesenseServerApi } from '../../../composables/typesenseServerApi'
 import { defineTypesenseHandler } from '../../../composables/typesenseHandler'
 
-export default defineTypesenseHandler(async (event) => {
+export default defineTypesenseHandler(async (event, { operationsApi }) => {
   const config = useRuntimeConfig(event)
-  const { operationsApi } = useTypesenseServerApi(config.typesense.url, config.typesense.apiKey)
 
   // the target directory is server configuration only; a request body must never choose where Typesense writes
   const snapshotPath = config.typesense.snapshotPath

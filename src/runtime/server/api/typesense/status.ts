@@ -1,13 +1,7 @@
-import { useRuntimeConfig } from '#imports'
-
-import { useTypesenseServerApi } from '../../composables/typesenseServerApi'
 import type { TypesenseStatus } from '../../../../types'
 import { defineTypesenseHandler } from '../../composables/typesenseHandler'
 
-export default defineTypesenseHandler(async (event) => {
-  const config = useRuntimeConfig(event)
-  const { healthApi, debugApi } = useTypesenseServerApi(config.typesense.url, config.typesense.apiKey)
-
+export default defineTypesenseHandler(async (event, { healthApi, debugApi }) => {
   const health = await healthApi.health()
   const debug = await debugApi.debug()
 

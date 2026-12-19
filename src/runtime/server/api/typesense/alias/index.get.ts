@@ -1,10 +1,5 @@
-import { useRuntimeConfig } from '#imports'
-import { useTypesenseServerApi } from '../../../composables/typesenseServerApi'
 import { defineTypesenseHandler } from '../../../composables/typesenseHandler'
 
-export default defineTypesenseHandler(async (event) => {
-  const config = useRuntimeConfig(event)
-  const { collectionsApi } = useTypesenseServerApi(config.typesense.url, config.typesense.apiKey)
-
+export default defineTypesenseHandler(async (event, { collectionsApi }) => {
   return await collectionsApi.getAliases()
 })

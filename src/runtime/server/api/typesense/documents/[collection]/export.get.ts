@@ -1,14 +1,9 @@
-import { useRuntimeConfig } from '#imports'
 import { getRouterParam, getQuery, createError } from 'h3'
-import { useTypesenseServerApi } from '../../../../composables/typesenseServerApi'
 import type { ExportDocumentsExportDocumentsParametersParameter } from '../../../../../api/models'
 import { defineTypesenseHandler } from '../../../../composables/typesenseHandler'
 import { camelizeKeys } from '../../../../../utils/search'
 
-export default defineTypesenseHandler(async (event) => {
-  const config = useRuntimeConfig(event)
-  const { documentsApi } = useTypesenseServerApi(config.typesense.url, config.typesense.apiKey)
-
+export default defineTypesenseHandler(async (event, { documentsApi }) => {
   const collectionName = getRouterParam(event, 'collection')
 
   if (!collectionName) {
