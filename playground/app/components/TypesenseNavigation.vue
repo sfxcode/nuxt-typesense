@@ -16,7 +16,7 @@ const route = useRoute()
 const { publicDemo } = useRuntimeConfig().public
 
 // Pages that work with the read-only key on the public demo; the rest need write access.
-const publicPaths = ['/', '/search', '/collections', '/examples']
+const publicPaths = ['/', '/search', '/examples']
 const visible = (to: string) => !publicDemo || publicPaths.includes(to)
 
 // Groups keep the bar short; a group is highlighted when one of its pages is active.

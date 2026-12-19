@@ -6,7 +6,7 @@ interface ExampleResult {
   message?: string
 }
 
-const examples = [
+const allExamples = [
   {
     id: 'server-search',
     title: 'Search products from a server route',
@@ -111,6 +111,10 @@ const health = await documentsApi.searchCollection({
 
 const executionState = ref<Record<string, ExampleResult | null>>({})
 const loadingExamples = ref<Record<string, boolean>>({})
+
+// The read-only public demo only serves search routes, so the collection examples cannot run there.
+const { publicDemo } = useRuntimeConfig().public
+const examples = allExamples.filter(example => !publicDemo || !['collection-schema', 'client-composables'].includes(example.id))
 
 async function runExample(example: (typeof examples)[number]) {
   loadingExamples.value[example.id] = true

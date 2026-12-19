@@ -1,5 +1,5 @@
 // On the public demo only pages that work with the read-only key are reachable.
-const publicPaths = ['/', '/search', '/collections', '/examples']
+const publicPaths = ['/', '/search', '/examples']
 
 export default defineNuxtRouteMiddleware((to) => {
   // API routes that are not registered on the demo should answer 404, not redirect to the home page
