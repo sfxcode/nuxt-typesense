@@ -59,7 +59,7 @@ async function runAction(action: (typeof actions.value)[number]) {
   running.value = action.key
   const at = new Date().toLocaleTimeString()
   try {
-    const response = await $fetch(action.url, { method: action.method, body: 'body' in action ? action.body : undefined })
+    const response = await $fetch(action.url, { method: action.method })
     lastAction.value = { label: action.label, ok: true, at, response }
   }
   catch (e: unknown) {
