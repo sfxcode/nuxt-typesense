@@ -149,31 +149,6 @@ const { data: collections } = await useAsyncData(
 </template>
 ```
 
-### Get Collection Info Helper
-
-`useTypesenseCollections()` is not supported: it needs `GET /collections`, which client-mode search-only keys cannot call, so it throws. Fetch `/api/typesense/collections` in server mode instead. The old example, for reference only:
-
-```vue
-<script setup lang="ts">
-const { collectionInfos } = useTypesenseCollections()
-
-const { data: collections } = await useAsyncData(
-  'collection-infos',
-  () => collectionInfos()
-)
-</script>
-
-<template>
-  <div v-for="col in collections" :key="col.name">
-    <h3>{{ col.name }}</h3>
-    <p>Documents: {{ col.numDocuments }}</p>
-    <p>Fields: {{ col.fields.join(', ') }}</p>
-    <p>Sorting: {{ col.defaultSortingField }}</p>
-    <p>Created: {{ col.date }}</p>
-  </div>
-</template>
-```
-
 ## Retrieving a Collection
 
 ```typescript

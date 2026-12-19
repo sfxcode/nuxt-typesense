@@ -1,7 +1,7 @@
 /**
  * Maps each proxy route to the Typesense operation it calls (the generated client method name, which is the
  * operationId in src/openapi-spec.json). `query` marks routes whose handler forwards the query string.
- * Routes that do not call Typesense directly (status, scoped keys) are described in openapi.ts.
+ * Routes that do not call Typesense directly (status) are described in openapi.ts.
  */
 export const routeOperations: Record<string, { id: string, query?: boolean }> = {
   'get /api/typesense/collections': { id: 'getCollections' },

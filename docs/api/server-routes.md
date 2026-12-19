@@ -542,48 +542,17 @@ await $fetch('/api/typesense/keys/123', {
 
 ## Scoped API Keys
 
-### POST `/api/typesense/key/scoped/:key`
-
-::: warning Deprecated
-The parent key travels in the URL (and ends up in logs), and anyone who holds it can build keys without this route. Build scoped keys on the server instead with the auto-imported helper `generateScopedKey(event, params)`, which reads a search-only parent key from private runtime config (`scopedKeyParent` option or `NUXT_TYPESENSE_SCOPED_KEY_PARENT`). The route keeps working. camelCase parameters such as `filterBy` are now converted to snake_case before embedding; earlier versions embedded them as sent, and Typesense ignored them.
-:::
+There is no scoped key route. Build scoped keys inside your own server route with the auto-imported helper `generateScopedKey(event, params)`. It reads a search-only parent key from private runtime config (`scopedKeyParent` option or `NUXT_TYPESENSE_SCOPED_KEY_PARENT`), so the parent key never travels in a URL. camelCase parameters such as `filterBy` are converted to snake_case before embedding.
 
 ```typescript
 // server/api/my-key.get.ts
 export default defineEventHandler((event) => {
-  return generateScopedKey(event, { filterBy: 'user_id:=42', expiresAt: Math.floor(Date.now() / 1000) + 3600 })
+  // authenticate the user first, then restrict the key to their data
+  return generateScopedKey(event, {
+    filterBy: 'user_id:=42',
+    expiresAt: Math.floor(Date.now() / 1000) + 3600, // 1 hour
+  })
 })
-```
-
-Generate a scoped search key that restricts a parent search key with additional search parameters. This is useful for implementing row-level security or user-specific search restrictions.
-
-**Parameters:**
-- `key` - Parent search API key
-
-**Request Body:** Search parameters to embed in the scoped key
-```typescript
-{
-  filter_by?: string
-  expires_at?: number
-  // ... other search parameters
-}
-```
-
-**Response:** Base64-encoded scoped key string
-
-**Example:**
-```typescript
-// Generate a scoped key that only allows searching products in a specific category
-const { data: scopedKey } = await useFetch('/api/typesense/key/scoped/xyz123abc', {
-  method: 'POST',
-  body: {
-    filter_by: 'category:=Electronics AND user_id:=42',
-    expires_at: Math.floor(Date.now() / 1000) + 3600 // 1 hour
-  }
-})
-
-// Use the scoped key in client-side searches
-// This key can only search Electronics where user_id = 42
 ```
 
 ::: tip Use Case

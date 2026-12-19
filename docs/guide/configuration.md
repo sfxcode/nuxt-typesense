@@ -83,7 +83,7 @@ export default defineNuxtConfig({
 })
 ```
 
-- `readOnly` keeps a reviewed allowlist of read routes (collections, aliases, presets, stopwords, synonyms, curation, analytics rules and status, stemming, `/api/typesense/status`) and the `search` and `multi-search` POST routes. Key listing (`/api/typesense/keys`), `/api/typesense/debug`, `metrics.json`, `stats.json`, the conversation and NL model lists, document `export`, document lookup by id and analytics events are dropped as well, because they return sensitive metadata or bypass what search would show.
+- `readOnly` keeps only `GET /api/typesense/status` (health and server version) and the `search` and `multi-search` POST routes. The proxy calls Typesense with the admin key and anonymous callers can reach these routes, so only search-level data qualifies. Left out on purpose: collection schemas and lists (field names, embedding config), aliases, analytics rules, status and events, curation sets, presets (may carry hidden filters), stopwords, synonym sets, stemming dictionaries, schema changes, keys, `debug`, `metrics.json`, `stats.json`, the conversation and NL model lists, document `export` and lookup by id (they bypass search-time rules). Use `proxyToken` or the `typesense:authorize` hook to expose them.
 - `exclude` removes a route and everything beneath it, so `/api/typesense/key` does not match `/api/typesense/keys`.
 - `readOnly` is an allowlist: a route added in a future version stays hidden from read-only apps until it is reviewed and listed.
 - An `exclude` entry that matches no route logs a warning at startup, since a typo would leave the route exposed.

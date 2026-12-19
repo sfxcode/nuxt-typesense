@@ -35,7 +35,6 @@ const summaries: Record<string, string> = {
   'post /api/typesense/documents/:collection/import': 'Import documents from JSON Lines',
   'post /api/typesense/documents/:collection/delete': 'Delete documents matching a filter',
   'post /api/typesense/documents/:collection/update': 'Update documents matching a filter',
-  'post /api/typesense/key/scoped/:key': 'Generate a scoped search key (deprecated)',
   'get /api/typesense/alias': 'List aliases',
   'post /api/typesense/operations/snapshot': 'Take a snapshot on the server',
   'post /api/typesense/operations/vote': 'Trigger a leader election',
@@ -43,9 +42,6 @@ const summaries: Record<string, string> = {
   'post /api/typesense/operations/db/compact': 'Compact the database',
   'post /api/typesense/stemming/dictionaries/import': 'Import a stemming dictionary from JSON Lines',
 }
-
-// Routes kept for compatibility but replaced by something safer
-const deprecatedRoutes = new Set(['post /api/typesense/key/scoped/:key'])
 
 // Write routes that work without a request body
 const noBody = new Set([
@@ -144,17 +140,11 @@ const bodyOverrides: Record<string, { schema: Schema, required?: boolean, descri
       properties: { id: { type: 'string', description: 'Dictionary id.' }, body: { type: 'string', description: 'Word mappings as JSON Lines.' } },
     },
   },
-  'post /api/typesense/key/scoped/:key': {
-    required: true,
-    description: 'Deprecated: the parent key travels in the URL and ends up in logs. Build scoped keys on the server with `generateScopedKey(event, params)` instead. Search parameters to embed in the key; camelCase names are converted to Typesense snake_case.',
-    schema: ref('SearchParameters'),
-  },
 }
 
 // Routes the proxy computes itself, so there is no Typesense operation to copy a response from
 const customResponses: Record<string, { schema: Schema, contentType?: string, description?: string }> = {
   'get /api/typesense/status': { schema: ref('TypesenseStatus') },
-  'post /api/typesense/key/scoped/:key': { schema: { type: 'string' }, contentType: 'text/plain', description: 'The scoped search key.' },
 }
 
 const customSchemas: Record<string, Schema> = {
@@ -258,7 +248,6 @@ export function buildOpenApiDocument(routes: TypesenseRoute[], info: OpenApiInfo
       summary: summaryFor(method, route, upstream),
       ...((override?.description ?? upstream?.description) && { description: override?.description ?? upstream?.description }),
       operationId: operationId(method, route),
-      ...(deprecatedRoutes.has(key) && { deprecated: true }),
       parameters: [
         ...pathParams,
         ...(mapped?.query ? (upstream?.query ?? []).map(p => ({ name: p.name, in: 'query', required: p.required, ...(p.description && { description: p.description }), schema: p.schema ?? { type: 'string' } })) : []),

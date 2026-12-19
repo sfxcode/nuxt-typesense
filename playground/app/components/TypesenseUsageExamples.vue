@@ -92,7 +92,7 @@ const electronics = results.facet_counts?.find(
     id: 'client-composables',
     title: 'Client-side composables',
     description: 'Use browser composables in client mode with a search-only API key.',
-    code: `const { searchCollection, collectionInfos } = useTypesenseDocuments()
+    code: `const { searchCollection } = useTypesenseDocuments()
 const { documentsApi } = useTypesenseApi()
 
 const products = await searchCollection('products', {
@@ -102,7 +102,6 @@ const products = await searchCollection('products', {
   perPage: 8,
 })
 
-const collections = await collectionInfos()
 const health = await documentsApi.searchCollection({
   collectionName: 'products',
   searchParameters: { q: '*', queryBy: 'name', perPage: 5 },

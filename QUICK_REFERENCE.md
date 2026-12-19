@@ -170,7 +170,7 @@ The module automatically registers these API routes:
 - `POST /api/typesense/keys` - Create API key
 - `GET /api/typesense/keys/:id` - Get key details
 - `DELETE /api/typesense/keys/:id` - Delete key
-- `POST /api/typesense/key/scoped/:key` - Generate scoped key
+- Scoped keys: use `generateScopedKey(event, params)` in a server route
 
 💡 **Usage Example:**
 ```typescript

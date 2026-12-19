@@ -88,10 +88,3 @@ describe('empty url or key', () => {
     expect(() => useTypesenseServerApi('http://x', '')).toThrowError(/not configured/i)
   })
 })
-
-describe('useTypesenseCollections', () => {
-  it('throws a clear unsupported error', async () => {
-    const { useTypesenseCollections } = await import('../src/runtime/composables/typeSenseCollection')
-    expect(() => useTypesenseCollections()).toThrowError(/not supported in client mode/)
-  })
-})

@@ -389,22 +389,6 @@ interface Exclude {
 }
 ```
 
-## Helper Types
-
-### TypesenseCollectionInfo
-
-Formatted collection information from `useTypesenseCollections()`.
-
-```typescript
-interface TypesenseCollectionInfo {
-  name: string
-  fields: string[]
-  defaultSortingField: string
-  numDocuments: number
-  date: string
-}
-```
-
 ## Using Types in Your Project
 
 ### Type-safe Documents

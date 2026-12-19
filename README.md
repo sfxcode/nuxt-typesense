@@ -10,7 +10,7 @@ A Nuxt module for integrating [Typesense](https://typesense.org/) - a fast, typo
 
 ## Live Demo
 
-Try the playground at **https://nuxt-typesense.netlify.app/**. The public demo is read-only (search, collections and examples). The write demos (tuning, curation, operations, keys, ...) are hidden there, so run the playground against your own Typesense instance to use them, see [Try the playground](#try-the-playground-with-your-own-typesense).
+Try the playground at **https://nuxt-typesense.netlify.app/**. The public demo is read-only (search and examples). The write demos (tuning, curation, operations, keys, ...) are hidden there, so run the playground against your own Typesense instance to use them, see [Try the playground](#try-the-playground-with-your-own-typesense).
 
 ## Features
 
@@ -122,7 +122,7 @@ Routes registered by the module:
 | Collections | `GET`/`POST /api/typesense/collections`, `GET`/`PATCH`/`DELETE /api/typesense/collections/:name` |
 | Aliases | `GET`/`PUT`/`DELETE /api/typesense/alias/:alias` |
 | Documents | `POST /api/typesense/documents/:collection` plus `/search`, `/multi-search`, `/export`, `/import`, `/delete`, `/update`, and `/id/:id` (`GET`/`PATCH`/`DELETE`) |
-| API keys | `GET`/`POST /api/typesense/keys`, `GET`/`DELETE /api/typesense/keys/:id`, `POST /api/typesense/key/scoped/:key` |
+| API keys | `GET`/`POST /api/typesense/keys`, `GET`/`DELETE /api/typesense/keys/:id` |
 | Search tuning | `/api/typesense/synonym_sets`, `/curation_sets`, `/stopwords`, `/presets` (list, get, `PUT`, `DELETE`; synonym and curation sets also have `/:name/items`), `/stemming/dictionaries` |
 | Analytics | `/api/typesense/analytics/rules`, `/events`, `/flush`, `/status` |
 | Models | `/api/typesense/conversations/models`, `/api/typesense/nl_search_models` (list, create, get, update, delete) |
@@ -165,11 +165,9 @@ export default defineNuxtConfig({
 ```vue
 <script setup lang="ts">
 const { searchDocuments, vectorSearch, semanticSearch, conversationalSearch } = useTypesenseDocuments()
-const { collectionInfos } = useTypesenseCollections()
 
 // hits are typed as Product
 const results = await searchDocuments<Product>('products', { q: 'laptop', queryBy: 'name' })
-const collections = await collectionInfos()
 
 // nearest neighbours of a vector, semantic/hybrid search and RAG
 await vectorSearch<Product>('products', 'embedding', [0.1, 0.2, 0.3], { k: 10 })
@@ -189,7 +187,7 @@ const apiKey = useTypesenseApiKey()
 </script>
 ```
 
-Available composables: `useTypesenseApi`, `useTypesenseDocuments`, `useTypesenseSearch`, `useTypesenseUrl`, `useTypesenseApiKey`. `useTypesenseCollections` is deprecated and throws: it needs `GET /collections`, which a search-only key cannot call (use the server route `/api/typesense/collections`). The others throw a clear error when `clientMode` is not enabled or the url or key is missing. `searchCollection` still works but is deprecated in favour of `searchDocuments`.
+Available composables: `useTypesenseApi`, `useTypesenseDocuments`, `useTypesenseSearch`, `useTypesenseUrl`, `useTypesenseApiKey`.  The others throw a clear error when `clientMode` is not enabled or the url or key is missing. `searchCollection` still works but is deprecated in favour of `searchDocuments`.
 
 ### Available API clients
 
@@ -229,7 +227,7 @@ Note that the generated clients use camelCase parameter names (`queryBy`, `filte
 
 The proxy routes use the server key, so **anyone who can reach them can use it**. Protect them, and limit what is exposed with the `routes` option:
 
-> **Breaking change:** routes are secure by default. Without a `proxyToken` or `routes.readOnly`, only the read-only routes are registered and a warning is logged. Set `proxyToken` for the full route set, or `unsafeAllowPublic: true` if a `typesense:authorize` hook protects them. The snapshot route now writes only to the configured `snapshotPath`; body paths are ignored.
+> **Breaking change:** routes are secure by default (see [Migrating to v2](./docs/guide/migration-v2.md)). Without a `proxyToken` or `routes.readOnly`, only the read-only routes are registered and a warning is logged. Set `proxyToken` for the full route set, or `unsafeAllowPublic: true` if a `typesense:authorize` hook protects them. The snapshot route now writes only to the configured `snapshotPath`; body paths are ignored.
 
 ```typescript
 typesense: {
@@ -253,7 +251,7 @@ export default defineNitroPlugin((nitroApp) => {
 })
 ```
 
-`readOnly` leaves out keys, debug, analytics events, document lookup by id, metrics and stats, document export, and the conversation and NL model routes. See [Configuration](./docs/guide/configuration.md#routes) for details.
+`readOnly` keeps only `GET /api/typesense/status` plus `search` and `multi-search`. Everything else is left out, because the proxy uses the admin key (collection schemas, aliases, analytics, curation, presets, stopwords, synonyms, keys, debug, metrics, export, lookup by id, model lists). See [Configuration](./docs/guide/configuration.md#routes) for details.
 
 ## Development
 

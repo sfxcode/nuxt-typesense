@@ -102,8 +102,6 @@ export const typesenseServerRoutes: TypesenseRoute[] = [
   { route: '/api/typesense/keys', method: 'post', handler: './runtime/server/api/typesense/keys/index.post' },
   { route: '/api/typesense/keys/:id', method: 'get', handler: './runtime/server/api/typesense/keys/[id].get' },
   { route: '/api/typesense/keys/:id', method: 'delete', handler: './runtime/server/api/typesense/keys/[id].delete' },
-
-  { route: '/api/typesense/key/scoped/:key', method: 'post', handler: './runtime/server/api/typesense/key/scoped/[key].post' },
 ]
 
 const readOnlyPostRoutes = new Set([
@@ -112,20 +110,14 @@ const readOnlyPostRoutes = new Set([
 ])
 
 // readOnly is an allowlist: a GET route is only kept when its path is listed here, so a route added to the
-// table later stays hidden from read-only apps until someone reviews it. Keys, debug info, server metrics and stats,
-// conversation and NL model lists, and document export and lookup by id (they bypass search-time rules), and analytics events (raw user activity) are deliberately absent.
+// table later stays hidden from read-only apps until someone reviews it. The proxy uses the admin key, so anything
+// listed is readable by anonymous callers: only search-level data qualifies. Only status (health and server version) is
+// kept; collection schemas, aliases, analytics rules and status, curation sets, presets, stemming dictionaries, stopwords,
+// synonym sets and schema changes expose internal configuration and are deliberately absent, as are keys, debug info,
+// server metrics and stats, conversation and NL model lists, document export and lookup by id (they bypass
+// search-time rules) and analytics events (raw user activity).
 const readOnlyAllowedPrefixes = [
   '/api/typesense/status',
-  '/api/typesense/collections',
-  '/api/typesense/alias',
-  '/api/typesense/analytics/rules',
-  '/api/typesense/analytics/status',
-  '/api/typesense/curation_sets',
-  '/api/typesense/operations/schema_changes',
-  '/api/typesense/presets',
-  '/api/typesense/stemming',
-  '/api/typesense/stopwords',
-  '/api/typesense/synonym_sets',
 ]
 
 const matchesPrefix = (route: string, prefix: string) => route === prefix || route.startsWith(`${prefix}/`)

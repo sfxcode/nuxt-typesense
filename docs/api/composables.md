@@ -285,63 +285,6 @@ Returns a string with the Typesense API key.
 Be careful not to expose the API key in logs or error messages.
 :::
 
-## useTypesenseCollections()
-
-::: danger Not supported in client mode
-This composable calls `GET /collections`, which a search-only key cannot do (the build-time key check rejects keys that can), so it throws a descriptive error. Use server mode and `GET /api/typesense/collections` instead.
-:::
-
-### Usage
-
-```vue
-<script setup lang="ts">
-const { collectionInfos } = useTypesenseCollections()
-
-const collections = await collectionInfos()
-</script>
-```
-
-### Methods
-
-#### `collectionInfos()`
-
-Returns formatted collection information.
-
-**Return Type:**
-
-```typescript
-interface TypesenseCollectionInfo {
-  name: string
-  fields: string[]
-  defaultSortingField: string
-  numDocuments: number
-  date: string
-}
-```
-
-**Example:**
-
-```vue
-<script setup lang="ts">
-const { collectionInfos } = useTypesenseCollections()
-
-const { data: collections } = await useAsyncData(
-  'collections',
-  () => collectionInfos()
-)
-</script>
-
-<template>
-  <div v-for="col in collections" :key="col.name">
-    <h3>{{ col.name }}</h3>
-    <p>Documents: {{ col.numDocuments }}</p>
-    <p>Fields: {{ col.fields.join(', ') }}</p>
-    <p>Default Sort: {{ col.defaultSortingField }}</p>
-    <p>Created: {{ col.date }}</p>
-  </div>
-</template>
-```
-
 ## useTypesenseDocuments()
 
 Search helpers for the browser (`clientMode` with a search-only key).
@@ -391,16 +334,6 @@ Here's a complete example using multiple composables:
       <p><strong>Status:</strong> {{ health?.ok ? '✅ Healthy' : '❌ Unhealthy' }}</p>
     </div>
     
-    <!-- Collections -->
-    <div class="info-card">
-      <h2>Collections ({{ collections?.length }})</h2>
-      <ul>
-        <li v-for="col in collections" :key="col.name">
-          <strong>{{ col.name }}</strong> - {{ col.numDocuments }} documents
-        </li>
-      </ul>
-    </div>
-    
     <!-- Search -->
     <div class="search-card">
       <h2>Search</h2>
@@ -422,18 +355,10 @@ const serverUrl = useTypesenseUrl()
 // Get API clients
 const { healthApi, documentsApi } = useTypesenseApi()
 
-// Get collections helper
-const { collectionInfos } = useTypesenseCollections()
-
 // Load data
 const { data: health } = await useAsyncData(
   'health',
   () => healthApi.health()
-)
-
-const { data: collections } = await useAsyncData(
-  'collections',
-  () => collectionInfos()
 )
 
 // Search

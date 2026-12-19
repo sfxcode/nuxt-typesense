@@ -65,7 +65,6 @@ describe('filterTypesenseRoutes', () => {
     route('/api/typesense/documents/:collection/import', 'post'),
     route('/api/typesense/keys', 'get'),
     route('/api/typesense/debug', 'get'),
-    route('/api/typesense/key/scoped/:key', 'post'),
   ]
   const paths = (list: ReturnType<typeof route>[]) => list.map(r => `${r.method ?? 'all'} ${r.route}`)
 
@@ -74,10 +73,9 @@ describe('filterTypesenseRoutes', () => {
     expect(filterTypesenseRoutes(routes, {})).toEqual(routes)
   })
 
-  it('readOnly keeps reads, status, search and multi-search, but drops keys and debug', () => {
+  it('readOnly keeps status, search and multi-search, but drops collections, keys and debug', () => {
     expect(paths(filterTypesenseRoutes(routes, { readOnly: true }))).toEqual([
       'all /api/typesense/status',
-      'get /api/typesense/collections',
       'post /api/typesense/documents/:collection/search',
       'post /api/typesense/documents/:collection/multi-search',
     ])
@@ -86,7 +84,7 @@ describe('filterTypesenseRoutes', () => {
   it('excludes by prefix on path segment boundaries', () => {
     const kept = paths(filterTypesenseRoutes(routes, { exclude: ['/api/typesense/key'] }))
     expect(kept).toContain('get /api/typesense/keys')
-    expect(kept).not.toContain('post /api/typesense/key/scoped/:key')
+    expect(paths(filterTypesenseRoutes(routes, { exclude: ['/api/typesense/keys'] }))).not.toContain('get /api/typesense/keys')
   })
 
   it('ignores trailing slashes and matches exact routes', () => {
@@ -96,8 +94,8 @@ describe('filterTypesenseRoutes', () => {
   })
 
   it('combines readOnly and exclude', () => {
-    const kept = paths(filterTypesenseRoutes(routes, { readOnly: true, exclude: ['/api/typesense/collections'] }))
-    expect(kept).not.toContain('get /api/typesense/collections')
+    const kept = paths(filterTypesenseRoutes(routes, { readOnly: true, exclude: ['/api/typesense/documents/:collection/multi-search'] }))
+    expect(kept).not.toContain('post /api/typesense/documents/:collection/multi-search')
     expect(kept).toContain('post /api/typesense/documents/:collection/search')
   })
 
@@ -139,7 +137,8 @@ describe('route table', () => {
 
   it('pins the read-only surface so new routes need a conscious decision', () => {
     const kept = filterTypesenseRoutes(typesenseServerRoutes, { readOnly: true }).map(r => `${r.method ?? 'get'} ${r.route}`)
-    expect(kept).toHaveLength(25)
+    expect(kept).toHaveLength(3)
+    expect(kept.filter(r => r.startsWith('get '))).toEqual(['get /api/typesense/status'])
     expect(kept.filter(r => !r.startsWith('get '))).toEqual([
       'post /api/typesense/documents/:collection/search',
       'post /api/typesense/documents/:collection/multi-search',
@@ -148,11 +147,11 @@ describe('route table', () => {
 
   it('keeps sensitive reads out of readOnly', () => {
     const kept = filterTypesenseRoutes(typesenseServerRoutes, { readOnly: true }).map(r => r.route)
-    for (const hidden of ['/api/typesense/keys', '/api/typesense/debug', '/api/typesense/metrics.json', '/api/typesense/stats.json', '/api/typesense/conversations/models', '/api/typesense/nl_search_models', '/api/typesense/documents/:collection/export', '/api/typesense/documents/:collection/id/:id'])
+    for (const hidden of ['/api/typesense/keys', '/api/typesense/debug', '/api/typesense/metrics.json', '/api/typesense/stats.json', '/api/typesense/conversations/models', '/api/typesense/nl_search_models', '/api/typesense/documents/:collection/export', '/api/typesense/documents/:collection/id/:id', '/api/typesense/collections', '/api/typesense/collections/:name', '/api/typesense/alias', '/api/typesense/analytics/rules', '/api/typesense/analytics/status', '/api/typesense/curation_sets', '/api/typesense/operations/schema_changes', '/api/typesense/presets', '/api/typesense/stemming/dictionaries', '/api/typesense/stopwords', '/api/typesense/synonym_sets'])
       expect(kept, hidden).not.toContain(hidden)
     const events = filterTypesenseRoutes(typesenseServerRoutes, { readOnly: true }).filter(r => r.route === '/api/typesense/analytics/events')
     expect(events).toEqual([])
-    expect(kept).toContain('/api/typesense/analytics/rules')
+    expect(kept).toContain('/api/typesense/status')
   })
 
   it('does not keep unlisted routes under readOnly', () => {
@@ -162,7 +161,7 @@ describe('route table', () => {
   })
 
   it('reports exclude entries that match no route', () => {
-    expect(unmatchedExcludes(typesenseServerRoutes, ['/api/typesense/keys', '/api/typesense/colections/', '/api/typesense/key'])).toEqual(['/api/typesense/colections'])
+    expect(unmatchedExcludes(typesenseServerRoutes, ['/api/typesense/keys', '/api/typesense/colections/', '/api/typesense/key'])).toEqual(['/api/typesense/colections', '/api/typesense/key'])
     expect(unmatchedExcludes(typesenseServerRoutes)).toEqual([])
   })
 })

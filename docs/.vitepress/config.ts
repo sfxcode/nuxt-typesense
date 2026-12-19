@@ -31,6 +31,7 @@ export default defineConfig({
           items: [
             { text: 'Module Options', link: '/guide/configuration' },
             { text: 'Environment Variables', link: '/guide/environment-variables' },
+            { text: 'Migrating to v2', link: '/guide/migration-v2' },
           ],
         },
         {
