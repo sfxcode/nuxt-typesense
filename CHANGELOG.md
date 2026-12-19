@@ -1,4 +1,32 @@
 
+## v2.0.1
+
+[compare changes](https://github.com/sfxcode/nuxt-typesense/compare/v2.0.0...v2.0.1)
+
+### 🩹 Fixes
+
+- **playground:** Hide demo pages that need removed read routes ([8ad1248](https://github.com/sfxcode/nuxt-typesense/commit/8ad1248))
+
+### 💅 Refactors
+
+- **server:** Inject clients into route handlers ([167fd23](https://github.com/sfxcode/nuxt-typesense/commit/167fd23))
+
+### ✅ Tests
+
+- Cover browser composables ([a54dce2](https://github.com/sfxcode/nuxt-typesense/commit/a54dce2))
+
+### 🤖 CI
+
+- Bump github actions to node 24 versions ([6fb7138](https://github.com/sfxcode/nuxt-typesense/commit/6fb7138))
+- Pin github actions by commit sha ([131f1bb](https://github.com/sfxcode/nuxt-typesense/commit/131f1bb))
+- Add dependabot for github actions ([8790675](https://github.com/sfxcode/nuxt-typesense/commit/8790675))
+- Add dependabot for npm dependencies ([c175705](https://github.com/sfxcode/nuxt-typesense/commit/c175705))
+- Group npm dependabot updates ([2f83599](https://github.com/sfxcode/nuxt-typesense/commit/2f83599))
+
+### ❤️ Contributors
+
+- Sfxcode ([@sfxcode](https://github.com/sfxcode))
+
 ## v2.0.0
 
 [compare changes](https://github.com/sfxcode/nuxt-typesense/compare/v1.5.0...v2.0.0)
