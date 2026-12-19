@@ -48,7 +48,7 @@ describe('module setup in server mode', () => {
   it('stores the credentials privately, registers every proxy route and the server composables', async () => {
     const nuxt = await setupModule({ ...base, proxyToken: 'secret' })
 
-    expect(nuxt.options.runtimeConfig.typesense).toEqual({ url: 'http://ts.test', apiKey: 'admin', proxyToken: 'secret' })
+    expect(nuxt.options.runtimeConfig.typesense).toEqual({ url: 'http://ts.test', apiKey: 'admin', proxyToken: 'secret', snapshotPath: '' })
     expect(nuxt.options.runtimeConfig.public.typesense).toBeUndefined()
     expect(handlers()).toHaveLength(typesenseServerRoutes.length)
     expect(kit.addServerImportsDir).toHaveBeenCalledOnce()
@@ -75,6 +75,38 @@ describe('module setup in server mode', () => {
     }
   })
 
+  it('registers only the read-only routes and warns when there is no proxyToken, readOnly or unsafeAllowPublic', async () => {
+    await setupModule(base)
+    const registered = handlers()
+    expect(registered.length).toBeLessThan(typesenseServerRoutes.length)
+    expect(registered.some(h => h.method === 'delete')).toBe(false)
+    expect(registered.some(h => h.route === '/api/typesense/operations/snapshot')).toBe(false)
+    expect(kit.logger.warn).toHaveBeenCalledWith(expect.stringContaining('unsafeAllowPublic'))
+  })
+
+  it('registers every route with unsafeAllowPublic, still warning', async () => {
+    await setupModule({ ...base, unsafeAllowPublic: true })
+    expect(handlers()).toHaveLength(typesenseServerRoutes.length)
+    expect(kit.logger.warn).toHaveBeenCalledWith(expect.stringContaining('unsafeAllowPublic'))
+  })
+
+  it('registers every route silently with a proxyToken from the environment', async () => {
+    process.env.NUXT_TYPESENSE_PROXY_TOKEN = 'from-env'
+    try {
+      await setupModule(base)
+      expect(handlers()).toHaveLength(typesenseServerRoutes.length)
+      expect(kit.logger.warn).not.toHaveBeenCalled()
+    }
+    finally {
+      delete process.env.NUXT_TYPESENSE_PROXY_TOKEN
+    }
+  })
+
+  it('stores snapshotPath in the private runtime config', async () => {
+    const nuxt = await setupModule({ ...base, proxyToken: 'secret', snapshotPath: '/var/snap' })
+    expect(nuxt.options.runtimeConfig.typesense.snapshotPath).toBe('/var/snap')
+  })
+
   it('applies routes.readOnly and routes.exclude', async () => {
     await setupModule({ ...base, routes: { readOnly: true, exclude: ['/api/typesense/presets'] } })
     const registered = handlers()
@@ -85,7 +117,7 @@ describe('module setup in server mode', () => {
   })
 
   it('warns about exclude entries that match no route and keeps registering', async () => {
-    await setupModule({ ...base, routes: { exclude: ['/api/typesense/colections'] } })
+    await setupModule({ ...base, proxyToken: 'secret', routes: { exclude: ['/api/typesense/colections'] } })
     expect(kit.logger.warn).toHaveBeenCalledWith(expect.stringContaining('/api/typesense/colections'))
     expect(handlers()).toHaveLength(typesenseServerRoutes.length)
   })

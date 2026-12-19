@@ -65,7 +65,7 @@ The module validates this at startup. If `clientMode` is enabled and the configu
 - **Type:** `{ readOnly?: boolean, exclude?: string[] }`
 - **Default:** all routes registered
 
-In server mode the module registers `/api/typesense/*` proxy routes that call Typesense with the server API key. The module adds no authentication, so **every registered route is callable by anyone who can reach your app**, including deleting collections or creating keys. Restrict what is exposed:
+In server mode the module registers `/api/typesense/*` proxy routes that call Typesense with the server API key. Routes are **secure by default**: without a `proxyToken`, `routes.readOnly` or `unsafeAllowPublic`, only the read-only allowlist is registered (see [`unsafeAllowPublic`](#unsafeallowpublic)). Every registered route is callable by anyone who can reach your app unless you protect it, and write routes could delete collections or create keys. Restrict what is exposed:
 
 ```typescript
 export default defineNuxtConfig({
@@ -92,7 +92,7 @@ For public sites, combine `readOnly` with your own Nitro middleware (for example
 
 ### `proxyToken` and the `typesense:authorize` hook
 
-The proxy routes are unauthenticated by default. Two ways to protect them (server mode):
+Two ways to protect the proxy routes (server mode). Setting `proxyToken` also registers the full route set:
 
 - `proxyToken` (or the `NUXT_TYPESENSE_PROXY_TOKEN` environment variable, which works even when the option is not set): every request must send `Authorization: Bearer <proxyToken>`. Suited to server-to-server callers; do not ship it to the browser.
 - The `typesense:authorize` Nitro hook runs before every proxy handler. Throw to reject, for example for session checks:
@@ -106,6 +106,20 @@ export default defineNitroPlugin((nitroApp) => {
   })
 })
 ```
+
+### `unsafeAllowPublic`
+
+- **Type:** `boolean`
+- **Default:** `false`
+
+**Breaking change.** If `routes.readOnly` is off and there is no `proxyToken` (option or `NUXT_TYPESENSE_PROXY_TOKEN` at build time), the module registers only the read-only routes and logs a warning. Set `proxyToken` to get all routes, or `unsafeAllowPublic: true` to register them anyway when a `typesense:authorize` hook or gateway protects them. With `unsafeAllowPublic` and no token, a warning is still logged.
+
+### `snapshotPath`
+
+- **Type:** `string`
+- **Default:** none
+
+Directory on the Typesense server used by `POST /api/typesense/operations/snapshot`. It lives in private runtime config (`NUXT_TYPESENSE_SNAPSHOT_PATH` overrides it). The request body cannot choose the path (earlier versions accepted `snapshotPath` / `snapshot_path`, which let callers write anywhere the server could); without a configured path the route responds `400`.
 
 ### `validateClientKey`
 

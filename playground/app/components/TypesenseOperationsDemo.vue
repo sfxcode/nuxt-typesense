@@ -39,7 +39,6 @@ async function fetchOperationsData() {
   }
 }
 
-const snapshotPath = ref('/tmp/typesense-snapshot')
 const running = ref<string | null>(null)
 const lastAction = ref<{ label: string, ok: boolean, at: string, response: unknown } | null>(null)
 
@@ -53,7 +52,6 @@ const actions = computed(() => [
     icon: 'i-lucide-camera',
     method: 'POST' as const,
     url: '/api/typesense/operations/snapshot',
-    body: { snapshotPath: snapshotPath.value },
   },
 ])
 
@@ -202,13 +200,8 @@ onMounted(() => {
           Try admin operations
         </p>
         <p class="text-xs text-gray-500">
-          These run against the configured Typesense server. Snapshots are written on the server's disk.
+          These run against the configured Typesense server. Snapshots are written to the server's configured `snapshotPath`.
         </p>
-        <UInput
-          v-model="snapshotPath"
-          placeholder="Snapshot path (server-side)"
-          class="w-full"
-        />
         <div class="flex flex-wrap gap-2">
           <UButton
             v-for="action in actions"

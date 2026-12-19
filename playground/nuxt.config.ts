@@ -55,6 +55,9 @@ export default defineNuxtConfig({
     url: process.env.TYPESENSE_URL,
     apiKey: process.env.TYPESENSE_API_KEY,
     clientMode: false,
+    // local development only: the playground has no proxyToken, so opt in to the full route set explicitly
+    unsafeAllowPublic: !isPublicDemo,
+    snapshotPath: process.env.TYPESENSE_SNAPSHOT_PATH || '/tmp/typesense-snapshot',
     openAPI: !isPublicDemo,
     routes: {
       readOnly: isPublicDemo,

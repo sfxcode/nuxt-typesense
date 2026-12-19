@@ -68,6 +68,8 @@ interface ModuleOptions {
   apiKey?: string // Typesense API key
   clientMode?: boolean // default: false
   validateClientKey?: boolean // client mode: probe the server and fail if the key is not search-only (default: true)
+  unsafeAllowPublic?: boolean // server mode: register all routes without a proxyToken (default false: only read-only routes then)
+  snapshotPath?: string // server mode: directory used by the snapshot route (body paths are ignored)
   proxyToken?: string // server mode: require `Authorization: Bearer <proxyToken>` on the proxy routes
   routes?: { readOnly?: boolean, exclude?: string[] } // limit the proxy routes (server mode)
   openAPI?: boolean | { path?: string, title?: string, version?: string, description?: string } // serve /api/typesense/openapi.json (server mode)
@@ -225,6 +227,8 @@ Note that the generated clients use camelCase parameter names (`queryBy`, `filte
 > **🔒 Security Rule**: If it modifies data, it belongs on the server.
 
 The proxy routes use the server key, so **anyone who can reach them can use it**. Protect them, and limit what is exposed with the `routes` option:
+
+> **Breaking change:** routes are secure by default. Without a `proxyToken` or `routes.readOnly`, only the read-only routes are registered and a warning is logged. Set `proxyToken` for the full route set, or `unsafeAllowPublic: true` if a `typesense:authorize` hook protects them. The snapshot route now writes only to the configured `snapshotPath`; body paths are ignored.
 
 ```typescript
 typesense: {

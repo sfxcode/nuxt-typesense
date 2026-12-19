@@ -133,10 +133,6 @@ const bodyOverrides: Record<string, { schema: Schema, required?: boolean, descri
       },
     },
   },
-  'post /api/typesense/operations/snapshot': {
-    required: true,
-    schema: { type: 'object', required: ['snapshotPath'], properties: { snapshotPath: { type: 'string', description: 'Directory on the Typesense server to write the snapshot to.' } } },
-  },
   'post /api/typesense/stemming/dictionaries/import': {
     required: true,
     schema: {

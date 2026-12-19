@@ -11,7 +11,7 @@ import { filterTypesenseRoutes, typesenseServerRoutes, unmatchedExcludes } from 
 
 declare module 'nuxt/schema' {
   interface RuntimeConfig {
-    typesense: { url: string, apiKey: string, proxyToken?: string }
+    typesense: { url: string, apiKey: string, proxyToken?: string, snapshotPath?: string }
   }
   interface PublicRuntimeConfig {
     typesense: { url: string, apiKey: string, clientMode: boolean }
@@ -81,6 +81,8 @@ export default defineNuxtModule<ModuleOptions>({
           apiKey: options.apiKey,
           // always present, so NUXT_TYPESENSE_PROXY_TOKEN can set it at runtime even when the option is not
           proxyToken: options.proxyToken ?? '',
+          // private: only the configured directory is ever used for snapshots, never a caller-supplied path
+          snapshotPath: options.snapshotPath ?? '',
         },
       )
     }
@@ -102,7 +104,21 @@ export default defineNuxtModule<ModuleOptions>({
     unmatchedExcludes(typesenseServerRoutes, options.routes?.exclude)
       .forEach(prefix => logger.warn(`routes.exclude \`${prefix}\` matches no proxy route; check for a typo.`))
 
-    const routes = filterTypesenseRoutes(typesenseServerRoutes, options.routes)
+    const hasProxyToken = !!(options.proxyToken || process.env.NUXT_TYPESENSE_PROXY_TOKEN)
+    const readOnly = !!options.routes?.readOnly
+    let routeOptions = options.routes
+    if (!readOnly && !hasProxyToken) {
+      if (options.unsafeAllowPublic) {
+        logger.warn('`unsafeAllowPublic` is enabled without a `proxyToken`: all proxy routes use the server API key and are public unless a `typesense:authorize` hook rejects requests.')
+      }
+      else {
+        routeOptions = { ...options.routes, readOnly: true }
+        logger.warn('No `proxyToken` and `routes.readOnly` is off: registering only the read-only proxy routes, so write and admin routes are not exposed. '
+          + 'Set `proxyToken` (or NUXT_TYPESENSE_PROXY_TOKEN) to register all routes, or set `unsafeAllowPublic: true` if a `typesense:authorize` hook protects them.')
+      }
+    }
+
+    const routes = filterTypesenseRoutes(typesenseServerRoutes, routeOptions)
     registerTypesenseRoutes(routes, resolver)
 
     if (options.openAPI) {

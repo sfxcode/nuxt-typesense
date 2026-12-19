@@ -14,6 +14,17 @@ export interface ModuleOptions {
    */
   proxyToken?: string
   /**
+   * Allow every proxy route without a `proxyToken` and without `routes.readOnly` (server mode). Defaults to `false`:
+   * in that situation only the read-only routes are registered, because the proxy uses the server API key and
+   * would otherwise expose admin routes to anyone. Enable it only when a `typesense:authorize` hook (or a gateway) protects the routes.
+   */
+  unsafeAllowPublic?: boolean
+  /**
+   * Directory on the Typesense server where `POST /api/typesense/operations/snapshot` writes snapshots (server mode).
+   * Kept in private runtime config; request bodies cannot override it. Without it the snapshot route responds with 400.
+   */
+  snapshotPath?: string
+  /**
    * Limit which `/api/typesense/*` proxy routes are registered. The proxy uses the
    * server API key, so every registered route is callable by anyone who can reach the app.
    */

@@ -8,7 +8,7 @@ Server routes use the API key configured in your `nuxt.config.ts` server runtime
 
 ## Access control
 
-The routes add no authentication by default, so anyone who can reach your app can use the server key. Protect them:
+Without protection, only the read-only routes are registered. The routes use the server key, so unless you set `proxyToken` or `routes.readOnly`, the module registers just the read-only allowlist and logs a warning. Set `proxyToken` to register every route, or `unsafeAllowPublic: true` if a `typesense:authorize` hook (or a gateway) protects them. This is a breaking change from earlier versions, which registered every route openly. Protect the routes:
 
 - `proxyToken` (or the `NUXT_TYPESENSE_PROXY_TOKEN` environment variable): every request, including the OpenAPI route, must send `Authorization: Bearer <token>`. A missing or wrong token is a `401`.
 - The `typesense:authorize` Nitro hook runs before every route. Throw to reject the request, for example for session checks.
@@ -660,7 +660,7 @@ Both groups have the same five routes: `GET` and `POST` on the collection path, 
 | `GET` | `/api/typesense/stats.json` | | Per-endpoint request statistics |
 | `GET` | `/api/typesense/operations/schema_changes` | | Running schema changes (`[]` when there are none) |
 | `POST` | `/api/typesense/config` | `{ "log-slow-requests-time-ms": 500 }` | Log requests slower than this many milliseconds (`-1` disables) |
-| `POST` | `/api/typesense/operations/snapshot` | `{ snapshotPath }` or `{ snapshot_path }` | Write a snapshot to a directory on the Typesense server |
+| `POST` | `/api/typesense/operations/snapshot` | none | Write a snapshot to the directory configured with the `snapshotPath` module option. A body path is ignored; without `snapshotPath` the route responds `400` |
 | `POST` | `/api/typesense/operations/vote` | none | Trigger a leader election |
 | `POST` | `/api/typesense/operations/cache/clear` | none | Clear the search cache |
 | `POST` | `/api/typesense/operations/db/compact` | none | Compact the database |

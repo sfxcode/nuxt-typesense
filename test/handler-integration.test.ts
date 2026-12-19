@@ -1,8 +1,9 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 
 // Nitro provides h3 and #imports at runtime; stand-ins keep real handlers runnable under plain vitest
+const runtime = vi.hoisted(() => ({ typesense: { url: 'http://typesense.test', apiKey: 'key', snapshotPath: '' } }))
 vi.mock('#imports', () => ({
-  useRuntimeConfig: () => ({ typesense: { url: 'http://typesense.test', apiKey: 'key' } }),
+  useRuntimeConfig: () => runtime,
 }))
 vi.mock('nitropack/runtime', () => ({
   useNitroApp: () => ({ hooks: { callHook: async () => {} } }),
@@ -30,12 +31,34 @@ vi.mock('h3', () => {
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  runtime.typesense.snapshotPath = ''
 })
 
 const jsonResponse = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
 
 describe('server handlers end to end', () => {
+  it('snapshot route ignores body paths and uses only the configured snapshotPath', async () => {
+    runtime.typesense.snapshotPath = '/var/snapshots'
+    const fetchMock = vi.fn(async (..._args: unknown[]) => jsonResponse(200, { success: true }))
+    vi.stubGlobal('fetch', fetchMock)
+    const { default: handler } = await import('../src/runtime/server/api/typesense/operations/snapshot.post')
+
+    await handler({ body: { snapshotPath: '/etc/evil', snapshot_path: '/etc/evil2' } } as never)
+    const url = String(fetchMock.mock.calls[0]![0])
+    expect(decodeURIComponent(url)).toContain('snapshot_path=/var/snapshots')
+    expect(url).not.toContain('evil')
+  })
+
+  it('snapshot route responds 400 when no snapshotPath is configured', async () => {
+    const fetchMock = vi.fn(async () => jsonResponse(200, {}))
+    vi.stubGlobal('fetch', fetchMock)
+    const { default: handler } = await import('../src/runtime/server/api/typesense/operations/snapshot.post')
+
+    await expect(handler({ body: { snapshot_path: '/etc/evil' } } as never)).rejects.toMatchObject({ statusCode: 400 })
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
   it('returns the upstream result on success', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => jsonResponse(200, { name: 'products', num_documents: 3, fields: [], created_at: 1 })))
     const { default: handler } = await import('../src/runtime/server/api/typesense/collections/[name].get')
