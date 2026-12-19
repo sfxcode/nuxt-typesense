@@ -1,27 +1,12 @@
-import { useTypesenseApi } from './typesenseApi'
 import type { TypesenseCollectionInfo } from '../model/TypesenseCollectionInfo'
-import type { CollectionResponse } from '../api'
 
-export const useTypesenseCollections = () => {
-  const { collectionsApi } = useTypesenseApi()
+export const collectionsUnsupportedMessage = '[nuxt-typesense] useTypesenseCollections is not supported in client mode: it needs GET /collections, which a search-only key cannot call '
+  + '(and the build-time key check rejects keys that can). Use server mode and call GET /api/typesense/collections instead.'
 
-  async function collectionInfos() {
-    const data = await collectionsApi.getCollections()
-    return await convertCollectionData(data)
-  }
-
-  async function convertCollectionData(data: Array<CollectionResponse>) {
-    return data.map((response) => {
-      const fields = response.fields.map(f => f.name)
-      return {
-        name: response.name,
-        fields: fields,
-        defaultSortingField: response.defaultSortingField,
-        numDocuments: response.numDocuments,
-        date: new Date(response.createdAt * 1000),
-      } as TypesenseCollectionInfo
-    })
-  }
-
-  return { collectionInfos }
+/**
+ * @deprecated Not usable: composables are only registered in client mode, where a search-only key cannot list collections.
+ * It throws a descriptive error; use the server route `GET /api/typesense/collections` instead.
+ */
+export const useTypesenseCollections = (): { collectionInfos: () => Promise<TypesenseCollectionInfo[]> } => {
+  throw new Error(collectionsUnsupportedMessage)
 }

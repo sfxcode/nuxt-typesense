@@ -278,6 +278,8 @@ TYPESENSE_ADMIN_KEY=admin-key-with-full-access
 
 When `clientMode: true`, prefer `TYPESENSE_SEARCH_KEY` and never reuse the admin key. The module throws at build time if the configured key equals `TYPESENSE_ADMIN_KEY` or `NUXT_TYPESENSE_ADMIN_KEY` in client mode; it cannot detect other write-capable keys.
 
+Runtime overrides work even when the option is not set at build time: `NUXT_TYPESENSE_URL` and `NUXT_TYPESENSE_API_KEY` (server mode), `NUXT_PUBLIC_TYPESENSE_URL` and `NUXT_PUBLIC_TYPESENSE_API_KEY` (client mode). `NUXT_TYPESENSE_SCOPED_KEY_PARENT` sets the search-only parent key used by `generateScopedKey`. An empty value counts as unset.
+
 In server mode, set `NUXT_TYPESENSE_PROXY_TOKEN` to require `Authorization: Bearer <token>` on the `/api/typesense/*` routes. It works even when `proxyToken` is not set in `nuxt.config.ts`.
 
 ### 3. Validate Required Variables

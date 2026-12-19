@@ -13,7 +13,6 @@ export default defineTypesenseHandler(async (event) => {
 
   return {
     name: 'TYPESENSE',
-    url: config.typesense.url,
     version: debug.version,
     healthy: health.ok,
 

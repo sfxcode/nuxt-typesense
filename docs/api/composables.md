@@ -287,7 +287,9 @@ Be careful not to expose the API key in logs or error messages.
 
 ## useTypesenseCollections()
 
-Helper composable for working with collections.
+::: danger Not supported in client mode
+This composable calls `GET /collections`, which a search-only key cannot do (the build-time key check rejects keys that can), so it throws a descriptive error. Use server mode and `GET /api/typesense/collections` instead.
+:::
 
 ### Usage
 

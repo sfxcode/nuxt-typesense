@@ -58,7 +58,6 @@ Get the status and health information of your Typesense server.
 ```typescript
 {
   name: 'TYPESENSE',
-  url: string,
   version: string,
   healthy: boolean
 }
@@ -68,7 +67,7 @@ Get the status and health information of your Typesense server.
 ```typescript
 // In a component or page
 const { data: status } = await useFetch('/api/typesense/status')
-console.log(status.value) // { name: 'TYPESENSE', url: '...', version: '...' }
+console.log(status.value) // { name: 'TYPESENSE', version: '...', healthy: true }
 ```
 
 ## Collections
@@ -297,6 +296,9 @@ Perform multiple searches in a single HTTP request for better performance.
 - `collection` - Collection name
 
 **Request Body:**
+
+The `collection` of every search entry is forced to the route parameter, so `authorize` hooks and `routes.exclude` rules that look at the route cannot be bypassed by naming another collection in the body.
+
 ```typescript
 {
   searches: Array<{
@@ -541,6 +543,17 @@ await $fetch('/api/typesense/keys/123', {
 ## Scoped API Keys
 
 ### POST `/api/typesense/key/scoped/:key`
+
+::: warning Deprecated
+The parent key travels in the URL (and ends up in logs), and anyone who holds it can build keys without this route. Build scoped keys on the server instead with the auto-imported helper `generateScopedKey(event, params)`, which reads a search-only parent key from private runtime config (`scopedKeyParent` option or `NUXT_TYPESENSE_SCOPED_KEY_PARENT`). The route keeps working. camelCase parameters such as `filterBy` are now converted to snake_case before embedding; earlier versions embedded them as sent, and Typesense ignored them.
+:::
+
+```typescript
+// server/api/my-key.get.ts
+export default defineEventHandler((event) => {
+  return generateScopedKey(event, { filterBy: 'user_id:=42', expiresAt: Math.floor(Date.now() / 1000) + 3600 })
+})
+```
 
 Generate a scoped search key that restricts a parent search key with additional search parameters. This is useful for implementing row-level security or user-specific search restrictions.
 

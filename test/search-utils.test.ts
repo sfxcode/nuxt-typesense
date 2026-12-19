@@ -126,3 +126,24 @@ describe('browser composables', () => {
     vi.unstubAllGlobals()
   })
 })
+
+describe('scoped keys and multi-search collection', () => {
+  it('snake_cases embedded scoped key parameters', async () => {
+    const { snakeCaseSearchParameters } = await import('../src/runtime/utils/search')
+    expect(snakeCaseSearchParameters({ filterBy: 'a:=1', expires_at: 5 })).toEqual({ filter_by: 'a:=1', expires_at: 5 })
+  })
+
+  it('builds a decodable scoped key with snake_case params', async () => {
+    const { buildScopedKey } = await import('../src/runtime/utils/scopedKey')
+    const decoded = Buffer.from(buildScopedKey('abcd1234', { filterBy: 'a:=1' }), 'base64').toString()
+    expect(decoded).toContain('abcd{"filter_by":"a:=1"}')
+    expect(decoded).not.toContain('filterBy')
+  })
+
+  it('forces the route collection on every multi-search entry', async () => {
+    const { forceCollection } = await import('../src/runtime/utils/search')
+    expect(forceCollection({ searches: [{ collection: 'secret', q: 'x' }, { q: 'y' }] }, 'products'))
+      .toEqual({ searches: [{ collection: 'products', q: 'x' }, { collection: 'products', q: 'y' }] })
+    expect(forceCollection(undefined, 'products')).toBeUndefined()
+  })
+})

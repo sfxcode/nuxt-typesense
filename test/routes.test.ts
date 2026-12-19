@@ -139,7 +139,7 @@ describe('route table', () => {
 
   it('pins the read-only surface so new routes need a conscious decision', () => {
     const kept = filterTypesenseRoutes(typesenseServerRoutes, { readOnly: true }).map(r => `${r.method ?? 'get'} ${r.route}`)
-    expect(kept).toHaveLength(27)
+    expect(kept).toHaveLength(25)
     expect(kept.filter(r => !r.startsWith('get '))).toEqual([
       'post /api/typesense/documents/:collection/search',
       'post /api/typesense/documents/:collection/multi-search',
@@ -148,9 +148,11 @@ describe('route table', () => {
 
   it('keeps sensitive reads out of readOnly', () => {
     const kept = filterTypesenseRoutes(typesenseServerRoutes, { readOnly: true }).map(r => r.route)
-    for (const hidden of ['/api/typesense/keys', '/api/typesense/debug', '/api/typesense/metrics.json', '/api/typesense/stats.json', '/api/typesense/conversations/models', '/api/typesense/nl_search_models', '/api/typesense/documents/:collection/export'])
+    for (const hidden of ['/api/typesense/keys', '/api/typesense/debug', '/api/typesense/metrics.json', '/api/typesense/stats.json', '/api/typesense/conversations/models', '/api/typesense/nl_search_models', '/api/typesense/documents/:collection/export', '/api/typesense/documents/:collection/id/:id'])
       expect(kept, hidden).not.toContain(hidden)
-    expect(kept).toContain('/api/typesense/documents/:collection/id/:id')
+    const events = filterTypesenseRoutes(typesenseServerRoutes, { readOnly: true }).filter(r => r.route === '/api/typesense/analytics/events')
+    expect(events).toEqual([])
+    expect(kept).toContain('/api/typesense/analytics/rules')
   })
 
   it('does not keep unlisted routes under readOnly', () => {

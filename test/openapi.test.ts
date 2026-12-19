@@ -55,6 +55,11 @@ describe('buildOpenApiDocument', () => {
     }
   })
 
+  it('marks the path-key scoped route deprecated and hides the url in status', () => {
+    expect(doc.paths['/api/typesense/key/scoped/{key}'].post.deprecated).toBe(true)
+    expect(doc.components.schemas.TypesenseStatus.properties).not.toHaveProperty('url')
+  })
+
   it('treats the method-less status route as a GET', () => {
     expect(doc.paths['/api/typesense/status']).toHaveProperty('get')
   })

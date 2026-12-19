@@ -151,7 +151,7 @@ const { data: collections } = await useAsyncData(
 
 ### Get Collection Info Helper
 
-Use the helper composable for formatted collection information:
+`useTypesenseCollections()` is not supported: it needs `GET /collections`, which client-mode search-only keys cannot call, so it throws. Fetch `/api/typesense/collections` in server mode instead. The old example, for reference only:
 
 ```vue
 <script setup lang="ts">

@@ -35,7 +35,7 @@ const summaries: Record<string, string> = {
   'post /api/typesense/documents/:collection/import': 'Import documents from JSON Lines',
   'post /api/typesense/documents/:collection/delete': 'Delete documents matching a filter',
   'post /api/typesense/documents/:collection/update': 'Update documents matching a filter',
-  'post /api/typesense/key/scoped/:key': 'Generate a scoped search key',
+  'post /api/typesense/key/scoped/:key': 'Generate a scoped search key (deprecated)',
   'get /api/typesense/alias': 'List aliases',
   'post /api/typesense/operations/snapshot': 'Take a snapshot on the server',
   'post /api/typesense/operations/vote': 'Trigger a leader election',
@@ -43,6 +43,9 @@ const summaries: Record<string, string> = {
   'post /api/typesense/operations/db/compact': 'Compact the database',
   'post /api/typesense/stemming/dictionaries/import': 'Import a stemming dictionary from JSON Lines',
 }
+
+// Routes kept for compatibility but replaced by something safer
+const deprecatedRoutes = new Set(['post /api/typesense/key/scoped/:key'])
 
 // Write routes that work without a request body
 const noBody = new Set([
@@ -143,7 +146,7 @@ const bodyOverrides: Record<string, { schema: Schema, required?: boolean, descri
   },
   'post /api/typesense/key/scoped/:key': {
     required: true,
-    description: 'Search parameters to embed in the key, sent as-is (Typesense snake_case, for example `filter_by`).',
+    description: 'Deprecated: the parent key travels in the URL and ends up in logs. Build scoped keys on the server with `generateScopedKey(event, params)` instead. Search parameters to embed in the key; camelCase names are converted to Typesense snake_case.',
     schema: ref('SearchParameters'),
   },
 }
@@ -157,10 +160,9 @@ const customResponses: Record<string, { schema: Schema, contentType?: string, de
 const customSchemas: Record<string, Schema> = {
   TypesenseStatus: {
     type: 'object',
-    required: ['name', 'url', 'healthy'],
+    required: ['name', 'healthy'],
     properties: {
       name: { type: 'string', examples: ['TYPESENSE'] },
-      url: { type: 'string', description: 'The configured Typesense url.' },
       version: { type: 'string', description: 'Typesense server version.' },
       healthy: { type: 'boolean' },
     },
@@ -256,6 +258,7 @@ export function buildOpenApiDocument(routes: TypesenseRoute[], info: OpenApiInfo
       summary: summaryFor(method, route, upstream),
       ...((override?.description ?? upstream?.description) && { description: override?.description ?? upstream?.description }),
       operationId: operationId(method, route),
+      ...(deprecatedRoutes.has(key) && { deprecated: true }),
       parameters: [
         ...pathParams,
         ...(mapped?.query ? (upstream?.query ?? []).map(p => ({ name: p.name, in: 'query', required: p.required, ...(p.description && { description: p.description }), schema: p.schema ?? { type: 'string' } })) : []),

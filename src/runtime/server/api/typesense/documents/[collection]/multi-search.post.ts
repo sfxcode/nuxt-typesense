@@ -1,9 +1,9 @@
 import { useRuntimeConfig } from '#imports'
-import { createError, readBody } from 'h3'
+import { createError, getRouterParam, readBody } from 'h3'
 import { useTypesenseServerApi } from '../../../../composables/typesenseServerApi'
 import type { MultiSearchParameters, MultiSearchSearchesParameter } from '../../../../../api/models'
 import { defineTypesenseHandler } from '../../../../composables/typesenseHandler'
-import { normalizeMultiSearchSearches, normalizeSearchParameters } from '../../../../../utils/search'
+import { forceCollection, normalizeMultiSearchSearches, normalizeSearchParameters } from '../../../../../utils/search'
 
 export default defineTypesenseHandler(async (event) => {
   const config = useRuntimeConfig(event)
@@ -18,8 +18,10 @@ export default defineTypesenseHandler(async (event) => {
     throw createError({ statusCode: 400, message: 'multiSearchParameters is required' })
   }
 
+  const searches = forceCollection(normalizeMultiSearchSearches(body.multiSearchSearchesParameter), getRouterParam(event, 'collection'))
+
   return await documentsApi.multiSearch({
     multiSearchParameters: normalizeSearchParameters(body.multiSearchParameters),
-    multiSearchSearchesParameter: normalizeMultiSearchSearches(body.multiSearchSearchesParameter),
+    multiSearchSearchesParameter: searches,
   })
 })

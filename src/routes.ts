@@ -113,14 +113,14 @@ const readOnlyPostRoutes = new Set([
 
 // readOnly is an allowlist: a GET route is only kept when its path is listed here, so a route added to the
 // table later stays hidden from read-only apps until someone reviews it. Keys, debug info, server metrics and stats,
-// conversation and NL model lists, and document export (a full collection dump that bypasses search) are deliberately absent.
+// conversation and NL model lists, and document export and lookup by id (they bypass search-time rules), and analytics events (raw user activity) are deliberately absent.
 const readOnlyAllowedPrefixes = [
   '/api/typesense/status',
   '/api/typesense/collections',
   '/api/typesense/alias',
-  '/api/typesense/analytics',
+  '/api/typesense/analytics/rules',
+  '/api/typesense/analytics/status',
   '/api/typesense/curation_sets',
-  '/api/typesense/documents/:collection/id',
   '/api/typesense/operations/schema_changes',
   '/api/typesense/presets',
   '/api/typesense/stemming',

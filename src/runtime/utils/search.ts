@@ -12,11 +12,33 @@ export function normalizeSearchParameters<T extends object>(params: T): T {
   return Object.fromEntries(Object.entries(params).map(([key, value]) => [toCamel(key), value])) as T
 }
 
+const toSnake = (key: string) => key.replace(/[A-Z]/g, c => `_${c.toLowerCase()}`)
+
+/**
+ * The reverse of `normalizeSearchParameters`: Typesense reads snake_case, so a camelCase `filterBy` embedded in a
+ * scoped key would be ignored and leave the key unrestricted.
+ */
+export function snakeCaseSearchParameters<T extends object>(params: T): Record<string, unknown> {
+  if (!params || typeof params !== 'object')
+    return params
+  return Object.fromEntries(Object.entries(params).map(([key, value]) => [toSnake(key), value]))
+}
+
 /** Normalizes every entry of a multi-search `searches` body, leaving `union` and other fields untouched. */
 export function normalizeMultiSearchSearches<T extends { searches?: object[] }>(body: T | undefined): T | undefined {
   if (!body || !Array.isArray(body.searches))
     return body
   return { ...body, searches: body.searches.map(normalizeSearchParameters) }
+}
+
+/**
+ * Pins every search entry to the collection of the route, so `authorize` hooks and `routes.exclude` rules that
+ * look at the route param cannot be bypassed by naming another collection in the body.
+ */
+export function forceCollection<T extends { searches?: object[] }>(body: T | undefined, collection: string | undefined): T | undefined {
+  if (!body || !Array.isArray(body.searches) || !collection)
+    return body
+  return { ...body, searches: body.searches.map(search => ({ ...search, collection })) }
 }
 
 export interface VectorQueryOptions {

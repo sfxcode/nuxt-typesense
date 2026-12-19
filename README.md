@@ -58,7 +58,7 @@ TYPESENSE_URL=http://localhost:8108
 TYPESENSE_API_KEY=your-api-key-here
 ```
 
-That's it ✨ The module logs a warning at startup if `url` or `apiKey` is missing.
+That's it ✨ The module logs a warning at startup if `url` or `apiKey` is missing. Both can also be supplied only at runtime: `NUXT_TYPESENSE_URL` / `NUXT_TYPESENSE_API_KEY` (server mode) or `NUXT_PUBLIC_TYPESENSE_URL` / `NUXT_PUBLIC_TYPESENSE_API_KEY` (client mode).
 
 ## Module Options
 
@@ -70,6 +70,7 @@ interface ModuleOptions {
   validateClientKey?: boolean // client mode: probe the server and fail if the key is not search-only (default: true)
   unsafeAllowPublic?: boolean // server mode: register all routes without a proxyToken (default false: only read-only routes then)
   snapshotPath?: string // server mode: directory used by the snapshot route (body paths are ignored)
+  scopedKeyParent?: string // server mode: search-only parent key for the `generateScopedKey(event, params)` helper (NUXT_TYPESENSE_SCOPED_KEY_PARENT)
   proxyToken?: string // server mode: require `Authorization: Bearer <proxyToken>` on the proxy routes
   routes?: { readOnly?: boolean, exclude?: string[] } // limit the proxy routes (server mode)
   openAPI?: boolean | { path?: string, title?: string, version?: string, description?: string } // serve /api/typesense/openapi.json (server mode)
@@ -188,7 +189,7 @@ const apiKey = useTypesenseApiKey()
 </script>
 ```
 
-Available composables: `useTypesenseApi`, `useTypesenseDocuments`, `useTypesenseSearch`, `useTypesenseCollections`, `useTypesenseUrl`, `useTypesenseApiKey`. They throw a clear error when `clientMode` is not enabled or the url or key is missing. `searchCollection` still works but is deprecated in favour of `searchDocuments`.
+Available composables: `useTypesenseApi`, `useTypesenseDocuments`, `useTypesenseSearch`, `useTypesenseUrl`, `useTypesenseApiKey`. `useTypesenseCollections` is deprecated and throws: it needs `GET /collections`, which a search-only key cannot call (use the server route `/api/typesense/collections`). The others throw a clear error when `clientMode` is not enabled or the url or key is missing. `searchCollection` still works but is deprecated in favour of `searchDocuments`.
 
 ### Available API clients
 
@@ -252,7 +253,7 @@ export default defineNitroPlugin((nitroApp) => {
 })
 ```
 
-`readOnly` leaves out keys, debug, metrics and stats, document export, and the conversation and NL model routes. See [Configuration](./docs/guide/configuration.md#routes) for details.
+`readOnly` leaves out keys, debug, analytics events, document lookup by id, metrics and stats, document export, and the conversation and NL model routes. See [Configuration](./docs/guide/configuration.md#routes) for details.
 
 ## Development
 

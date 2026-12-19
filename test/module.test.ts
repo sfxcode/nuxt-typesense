@@ -48,7 +48,7 @@ describe('module setup in server mode', () => {
   it('stores the credentials privately, registers every proxy route and the server composables', async () => {
     const nuxt = await setupModule({ ...base, proxyToken: 'secret' })
 
-    expect(nuxt.options.runtimeConfig.typesense).toEqual({ url: 'http://ts.test', apiKey: 'admin', proxyToken: 'secret', snapshotPath: '' })
+    expect(nuxt.options.runtimeConfig.typesense).toEqual({ url: 'http://ts.test', apiKey: 'admin', proxyToken: 'secret', scopedKeyParent: '', snapshotPath: '' })
     expect(nuxt.options.runtimeConfig.public.typesense).toBeUndefined()
     expect(handlers()).toHaveLength(typesenseServerRoutes.length)
     expect(kit.addServerImportsDir).toHaveBeenCalledOnce()
@@ -59,6 +59,13 @@ describe('module setup in server mode', () => {
   it('keeps an empty proxy token in the runtime config so NUXT_TYPESENSE_PROXY_TOKEN can set it later', async () => {
     const nuxt = await setupModule(base)
     expect(nuxt.options.runtimeConfig.typesense).toHaveProperty('proxyToken', '')
+  })
+
+  it('keeps url and apiKey as empty strings when unset so env vars can override them at runtime', async () => {
+    const nuxt = await setupModule({})
+    expect(nuxt.options.runtimeConfig.typesense).toMatchObject({ url: '', apiKey: '' })
+    const client = await setupModule({ clientMode: true, validateClientKey: false })
+    expect(client.options.runtimeConfig.public.typesense).toMatchObject({ url: '', apiKey: '', clientMode: true })
   })
 
   it('documents the bearer requirement when the token comes from the environment only', async () => {

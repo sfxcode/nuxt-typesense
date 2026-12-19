@@ -14,6 +14,11 @@ export interface ModuleOptions {
    */
   proxyToken?: string
   /**
+   * A search-only key used as the parent of scoped keys built by the server helper `generateScopedKey(event, params)` (server mode).
+   * Kept in private runtime config; prefer `NUXT_TYPESENSE_SCOPED_KEY_PARENT`. Never use the admin key here.
+   */
+  scopedKeyParent?: string
+  /**
    * Allow every proxy route without a `proxyToken` and without `routes.readOnly` (server mode). Defaults to `false`:
    * in that situation only the read-only routes are registered, because the proxy uses the server API key and
    * would otherwise expose admin routes to anyone. Enable it only when a `typesense:authorize` hook (or a gateway) protects the routes.

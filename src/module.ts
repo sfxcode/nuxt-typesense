@@ -11,7 +11,7 @@ import { filterTypesenseRoutes, typesenseServerRoutes, unmatchedExcludes } from 
 
 declare module 'nuxt/schema' {
   interface RuntimeConfig {
-    typesense: { url: string, apiKey: string, proxyToken?: string, snapshotPath?: string }
+    typesense: { url: string, apiKey: string, proxyToken?: string, scopedKeyParent?: string, snapshotPath?: string }
   }
   interface PublicRuntimeConfig {
     typesense: { url: string, apiKey: string, clientMode: boolean }
@@ -68,8 +68,9 @@ export default defineNuxtModule<ModuleOptions>({
     if (options.clientMode) {
       nuxt.options.runtimeConfig.public.typesense = defu(nuxt.options.runtimeConfig.public.typesense,
         {
-          url: options.url,
-          apiKey: options.apiKey,
+          // '' (not undefined) so NUXT_PUBLIC_TYPESENSE_URL / _API_KEY can set them at runtime
+          url: options.url ?? '',
+          apiKey: options.apiKey ?? '',
           clientMode: options.clientMode,
         },
       )
@@ -77,8 +78,10 @@ export default defineNuxtModule<ModuleOptions>({
     else {
       nuxt.options.runtimeConfig.typesense = defu(nuxt.options.runtimeConfig.typesense,
         {
-          url: options.url,
-          apiKey: options.apiKey,
+          // '' (not undefined) so NUXT_TYPESENSE_URL / NUXT_TYPESENSE_API_KEY can set them at runtime
+          url: options.url ?? '',
+          apiKey: options.apiKey ?? '',
+          scopedKeyParent: options.scopedKeyParent ?? '',
           // always present, so NUXT_TYPESENSE_PROXY_TOKEN can set it at runtime even when the option is not
           proxyToken: options.proxyToken ?? '',
           // private: only the configured directory is ever used for snapshots, never a caller-supplied path
