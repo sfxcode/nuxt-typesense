@@ -1,4 +1,37 @@
 
+## v2.0.0
+
+[compare changes](https://github.com/sfxcode/nuxt-typesense/compare/v1.5.0...v2.0.0)
+
+### 🚀 Enhancements
+
+- **security:** ⚠️  Secure proxy routes by default and fix snapshot path ([985252f](https://github.com/sfxcode/nuxt-typesense/commit/985252f))
+- Add proxy composable, hook route metadata and minor hardening ([597ff45](https://github.com/sfxcode/nuxt-typesense/commit/597ff45))
+- ⚠️  Prepare v2 by removing legacy routes and tightening readOnly ([ba5cdf5](https://github.com/sfxcode/nuxt-typesense/commit/ba5cdf5))
+
+### 🩹 Fixes
+
+- **security:** ⚠️  Harden scoped keys, readOnly routes and multi-search ([d357ba1](https://github.com/sfxcode/nuxt-typesense/commit/d357ba1))
+- Make typecheck pass and prepare types before release ([146bd73](https://github.com/sfxcode/nuxt-typesense/commit/146bd73))
+
+### 🏡 Chore
+
+- Update devDependencies to latest versions ([a16e9e0](https://github.com/sfxcode/nuxt-typesense/commit/a16e9e0))
+
+### 🤖 CI
+
+- Publish via npm trusted publishing ([b8a12a1](https://github.com/sfxcode/nuxt-typesense/commit/b8a12a1))
+
+#### ⚠️ Breaking Changes
+
+- **security:** ⚠️  Secure proxy routes by default and fix snapshot path ([985252f](https://github.com/sfxcode/nuxt-typesense/commit/985252f))
+- ⚠️  Prepare v2 by removing legacy routes and tightening readOnly ([ba5cdf5](https://github.com/sfxcode/nuxt-typesense/commit/ba5cdf5))
+- **security:** ⚠️  Harden scoped keys, readOnly routes and multi-search ([d357ba1](https://github.com/sfxcode/nuxt-typesense/commit/d357ba1))
+
+### ❤️ Contributors
+
+- Sfxcode ([@sfxcode](https://github.com/sfxcode))
+
 ## v1.5.0
 
 [compare changes](https://github.com/sfxcode/nuxt-typesense/compare/v1.4.1...v1.5.0)
