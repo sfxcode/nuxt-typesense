@@ -6,9 +6,17 @@ const title = header.title
 <template>
   <UHeader>
     <template #left>
-      <div class="text-primary font-bold">
+      <NuxtLink
+        to="/"
+        class="flex items-center gap-2 text-primary font-bold"
+      >
+        <img
+          src="/logo.svg"
+          alt=""
+          class="size-7"
+        >
         {{ title }}
-      </div>
+      </NuxtLink>
     </template>
 
     <template #right>

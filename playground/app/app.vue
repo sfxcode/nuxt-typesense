@@ -24,6 +24,7 @@ useHead({
   htmlAttrs: {
     class: 'bg-white',
   },
+  link: [{ rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }],
 })
 </script>
 
