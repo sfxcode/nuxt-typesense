@@ -67,6 +67,15 @@ onMounted(() => {
         title="Failed to fetch status"
         :description="error"
       />
+      <p class="mt-3 text-sm text-gray-500">
+        The status needs a key that may call the server. With a search-only key you can still
+        <NuxtLink
+          to="/search"
+          class="underline"
+        >
+          search your collections
+        </NuxtLink>.
+      </p>
     </div>
 
     <div
@@ -87,6 +96,14 @@ onMounted(() => {
             </UBadge>
           </div>
         </div>
+
+        <UAlert
+          v-if="status.restricted"
+          class="md:col-span-2 lg:col-span-3"
+          color="warning"
+          title="Limited access"
+          description="The server answered, but this key cannot read health or version details. Search still works."
+        />
 
         <div
           v-if="status.version"
